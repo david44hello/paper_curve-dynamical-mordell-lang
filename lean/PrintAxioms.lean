@@ -1,0 +1,38 @@
+-- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
+module
+
+import CurveDML
+
+-- Part 1: 8 Unconditional Pure-Mathlib Core Engines
+#check @CurveDML.lem_2_1_persistent_family_and_reciprocal_cycle_bound
+#print axioms CurveDML.lem_2_1_persistent_family_and_reciprocal_cycle_bound
+#check @CurveDML.sec_3_tree_transitions_prefix_bound_and_kernel_stabilization
+#print axioms CurveDML.sec_3_tree_transitions_prefix_bound_and_kernel_stabilization
+#check @CurveDML.lem_4_1_determinism_four_point_bound_and_postcritical_finiteness
+#print axioms CurveDML.lem_4_1_determinism_four_point_bound_and_postcritical_finiteness
+#check @CurveDML.lem_5_1_and_sec_6_orbifold_euler_gap_and_block_contradiction
+#print axioms CurveDML.lem_5_1_and_sec_6_orbifold_euler_gap_and_block_contradiction
+#check @CurveDML.sec_6_special_classification_monomial_and_signed_chebyshev
+#print axioms CurveDML.sec_6_special_classification_monomial_and_signed_chebyshev
+#check @CurveDML.sec_7_fibre_square_degree_sum_bound
+#print axioms CurveDML.sec_7_fibre_square_degree_sum_bound
+#check @CurveDML.sec_8_and_9_heights_finiteness_and_dml_structure
+#print axioms CurveDML.sec_8_and_9_heights_finiteness_and_dml_structure
+#check @CurveDML.sec_10_semigroup_reversibility_and_special_counterexample
+#print axioms CurveDML.sec_10_semigroup_reversibility_and_special_counterexample
+
+-- Part 2: 2 Constructive Non-Vacuity / Consistency Witnesses
+#check @CurveDML.nv_individual_curve_dml_interfaces
+#print axioms CurveDML.nv_individual_curve_dml_interfaces
+#check @CurveDML.nv_joint_curve_dml_framework
+#print axioms CurveDML.nv_joint_curve_dml_framework
+
+-- Part 3: 4 Conditional Main-Theorem Assemblies
+#check @CurveDML.thm_D_uniform_self_fibre_product_genus_growth
+#print axioms CurveDML.thm_D_uniform_self_fibre_product_genus_growth
+#check @CurveDML.thm_B_geometric_characterization_of_periodic_curves
+#print axioms CurveDML.thm_B_geometric_characterization_of_periodic_curves
+#check @CurveDML.thm_A_independent_time_and_single_time_dml
+#print axioms CurveDML.thm_A_independent_time_and_single_time_dml
+#check @CurveDML.thm_C_common_iterate_and_pakovich_semigroup_equivalences
+#print axioms CurveDML.thm_C_common_iterate_and_pakovich_semigroup_equivalences

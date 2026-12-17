@@ -1,0 +1,26 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "CurveDML",
+  "definition_names": [],
+  "theorem_names": [
+    "CurveDML.lem_2_1_persistent_family_and_reciprocal_cycle_bound",
+    "CurveDML.sec_3_tree_transitions_prefix_bound_and_kernel_stabilization",
+    "CurveDML.lem_4_1_determinism_four_point_bound_and_postcritical_finiteness",
+    "CurveDML.lem_5_1_and_sec_6_orbifold_euler_gap_and_block_contradiction",
+    "CurveDML.sec_6_special_classification_monomial_and_signed_chebyshev",
+    "CurveDML.sec_7_fibre_square_degree_sum_bound",
+    "CurveDML.sec_8_and_9_heights_finiteness_and_dml_structure",
+    "CurveDML.sec_10_semigroup_reversibility_and_special_counterexample",
+    "CurveDML.nv_individual_curve_dml_interfaces",
+    "CurveDML.nv_joint_curve_dml_framework",
+    "CurveDML.thm_D_uniform_self_fibre_product_genus_growth",
+    "CurveDML.thm_B_geometric_characterization_of_periodic_curves",
+    "CurveDML.thm_A_independent_time_and_single_time_dml",
+    "CurveDML.thm_C_common_iterate_and_pakovich_semigroup_equivalences"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}
