@@ -1,17 +1,19 @@
 # Pakovich's Conjecture Solved: Two Chaotic Maps Whose Orbits Keep Meeting Share a Common Iterate
 
 **Author:** Dave Goel ([ORCID 0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
-**Release:** `v201` (December 17, 2026)  
+**Release:** `v2` (December 17, 2026)  
 **Zenodo Concept DOI:** [10.5281/zenodo.25317918](https://doi.org/10.5281/zenodo.25317918)
 
-This repository contains the frozen manuscript (`v201`), public LaTeX source, and Lean 4 formalization companion (`lean/` and `comparator/`) for *Pakovich's Conjecture Solved: Two Chaotic Maps Whose Orbits Keep Meeting Share a Common Iterate*.
+This repository contains the frozen manuscript (`v2`), public LaTeX source, and Lean 4 formalization companion (`lean/` and `comparator/`) for *Pakovich's Conjecture Solved: Two Chaotic Maps Whose Orbits Keep Meeting Share a Common Iterate*.
 
 ## Repository Contents
 
 | Path | Description |
 | --- | --- |
-| `paper/curve_dynamical_mordell_lang_v201.pdf` | Frozen `v201` manuscript PDF (13 pages) |
-| `paper/curve_dynamical_mordell_lang.tex` | Public LaTeX source for `v201` |
+| `paper/curve_dynamical_mordell_lang_v2.pdf` | Frozen `v2` manuscript PDF (21 pages; MD5 `4e5571e8c1695d4f40c02c4456af6de2`) |
+| `paper/curve_dynamical_mordell_lang_v2.tex` | Public LaTeX source for `v2` (MD5 `d04e3a90c698724bd129d6bdaf396305`) |
+| `paper/fig1_genus_growth.pdf` | Figure 1 vector graphic (MD5 `02c4378ecb9416fd638917b82f0a87fc`) |
+| `paper/fig2_euler_gap.pdf` | Figure 2 vector graphic (MD5 `a5a7498d3f5cec66b376de68670d621d`) |
 | `lean/` | Pure-Mathlib Lean 4 (`v4.35.0`) formalization (`CurveDML`, `14` mapped declarations + `7` supporting deepening modules, `0` custom axioms) |
 | `comparator/` | Sandboxed `lake comparator` challenge file (`Challenge.lean`), configuration (`comparator.json`), and verification guide (`nanoda 0.4.32`) |
 | `SHA256SUMS` | SHA-256 checksums for the manuscript, source, repository metadata, and frozen statement digest |

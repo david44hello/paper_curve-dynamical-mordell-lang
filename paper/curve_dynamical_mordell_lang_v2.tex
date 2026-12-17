@@ -1,0 +1,658 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs,array,graphicx,xurl}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+
+\hypersetup{
+  pdftitle={Pakovich's Conjecture Solved: Two Chaotic Maps Whose Orbits Keep Meeting Share a Common Iterate},
+  pdfauthor={Dave Goel}
+}
+
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks[2]
+\renewcommand{\topfraction}{0.88}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.80}
+
+\newtheorem{introthm}{Theorem}
+\renewcommand{\theintrothm}{\Alph{introthm}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{question}[theorem]{Open Question}
+
+\title[Orbit Intersections and Common Iterates]{Pakovich's Conjecture Solved: Two Chaotic Maps Whose Orbits Keep Meeting Share a Common Iterate}
+\author{Dave Goel}
+\subjclass[2020]{Primary 37P55, 37F10; Secondary 37P05, 20M20, 43A07}
+\keywords{dynamical Mordell--Lang conjecture, rational maps, orbit intersections, common iterates, fibre products, Latt\`es maps, amenable semigroups}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize First version: December 17, 2026.\footnotemark\quad This version: December 17, 2026.
+\end{center}
+\footnotetext{First published on Zenodo on 2026-12-17 at 06:46 UTC (\url{https://doi.org/10.5281/zenodo.25317919}).}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+When two complex rational maps of degree $\ge 2$ have forward orbits that share infinitely many points, we prove that they share a common iterate and settle Pakovich's orbit-intersection conjecture. From our inverse-tree ramification argument for nonspecial maps, we also prove Pakovich's low-genus conjecture for pairs of maps. By the same method we establish his conjectures on left reversibility and amenability for any semigroup of degree $\ge 2$ rational maps that contains a nonspecial element. We likewise answer the multi-time dynamical Mordell--Lang question of Ghioca, Tucker, and Zieve for all curves in a product of projective lines under independent nonlinear rational maps. Our argument also gives us an independent proof of the single-time statement for curves in all dimensions and for all closed subsets of a product of two projective lines. At the heart of our proof we show that for any nonspecial rational map, the genus-to-degree ratio of new components of the iterated self fibre products diverges uniformly to infinity. Elementary steps of the proofs are verified in Lean.\footnotemark
+\end{abstract}
+\footnotetext{Core structural results of this paper are formalized in Lean~4 with zero custom axioms, checked with \texttt{lake comparator} using \texttt{nanoda}~0.4.32; Lean source: \url{https://github.com/david44hello/paper_curve-dynamical-mordell-lang/tree/v2/lean} (Details: the core steps of Lemmas~2.1, 4.1, and 5.1 and of Sections~2--10---including the reciprocal-cycle and prefix estimates on the inverse tree, the orbifold Euler-characteristic gap, the classification of the power and signed Chebyshev cases, the fibre-square degree bounds, the canonical-height and progression arguments, the $p$-adic interpolation step, and the semigroup implications---are proved unconditionally; Theorems~A--D are proved conditionally from explicit satisfiable interfaces stating the cited results of Milnor, Moriwaki, Faltings, Ghioca--Tucker--Zieve, Cassels, and Pakovich together with algebraic-geometry and monodromy steps outside current Mathlib.)}
+
+\section{Introduction}\label{sec:1}
+
+In this paper we determine when two complex rational maps $A, B \colon \mathbb{P}^1 \to \mathbb{P}^1$ of degree $\ge 2$ can have forward orbits that meet infinitely often. For polynomials Ghioca, Tucker, and Zieve~\cite{GTZ08,GTZ12} proved that an infinite orbit intersection forces $A^k = B^l$ for some positive integers $k$ and $l$, yet for general rational maps the question stayed open for over a decade. Here we settle that orbit-intersection conjecture alongside its geometric and semigroup counterparts, which Pakovich recorded as Conjectures~4.2, 4.3, 4.4, and~5.1 in his \emph{Panoramas et Synth\`eses} survey~\cite{P24}. At the same time we resolve the multi-time dynamical Mordell--Lang question of Ghioca, Tucker, and Zieve~\cite{GTZ11,GTZ12} (Question~3.6.0.1 in~\cite{BGT16}) for curves in $(\mathbb{P}^1)^r$ under independent rational maps of degree at least two; that question asks whether the independent-time return set of an orbit to a subvariety is a finite union of cosets of subsemigroups.
+
+Earlier results on rational maps stopped at depth one. In~\cite{P22,P23} Pakovich settled the low-genus, orbit-intersection, and semigroup conjectures for \emph{tame} maps whose off-diagonal curve $f(x)=f(y)$ ($x\neq y$) already has no component of genus $0$ or $1$. Since $f(x)=f(y)$ ($x\neq y$) is rational for any quadratic map and is elliptic for a generic cubic, that tame class leaves out all quadratic maps and all generic cubics. We drop the tameness hypothesis here: by an inverse-tree ramification argument that works even at periodic critical points, we prove that Pakovich's four conjectures and the independent-time curve dynamical Mordell--Lang statement hold for all complex rational maps of degree at least two.
+
+\begin{figure}[t!]
+\centering
+\includegraphics[width=\textwidth]{fig1_genus_growth.pdf}
+\caption{Genus-to-degree ratio $(2g(C)-2)/a(C)$ (minus the normalized Euler characteristic) of new components $C \subset \{f^n(x)=f^n(y),\, f^{n-1}(x)\neq f^{n-1}(y)\}$ across iteration depth $n=1,\dots,5$. \textbf{(a)}~Earlier work covered polynomials~\cite{GTZ08,GTZ12}, tame rational maps~\cite{P22,P23} whose off-diagonal curve already has genus $g \ge 2$ at $n=1$ (for a generic rational map of degree $d$, the ratio is $2(d-3)$, giving $+4$ at $d=5$), and general genus bounds~\cite{P25}; for non-tame rational maps such as $f(z)=z^{-2}+1$ (where $g=0$ at both $n=1$ and $n=2$), whether bounded-genus components could persist to all depths remained open. \textbf{(b)}~Theorem~\ref{thm:D} excludes persistent bounded-genus components for every nonspecial rational map at large $n$ and proves uniform divergence $(2g(C)-2)/a(C) \to +\infty$, illustrated by the exact values $3\cdot 2^{n-2}-4$ ($n\ge 2$) for $f(z)=z^{-2}+1$ and $2^{n-1}-3$ for $f(z)=z^2+1$, while special maps ($z^2$, Chebyshev $z^2-2$, Latt\`es) remain in $(2g-2)/a \le 0$.}
+\label{fig:genus-growth}
+\end{figure}
+
+Throughout we work over $\mathbb C$, we let $\mathbb N$ be $\{0,1,\ldots\}$, and we write superscripts for iteration. Given rational maps $f_1,\ldots,f_r$ on $\mathbb P^1$, we let $d_i$ be $\deg f_i$ and we define the split iterate
+\[
+       F_{\mathbf n}=(f_1^{n_1},\ldots,f_r^{n_r}),\qquad
+       \mathbf n=(n_1,\ldots,n_r)\in\mathbb N^r.
+\]
+As usual we call a rational map of degree $d\ge 2$ \emph{special} if it is a Latt\`es map (a finite quotient of an affine endomorphism of an elliptic curve) or if it is conjugate by a M\"obius transformation to $z^{\pm d}$ or $\pm T_d$, where $T_d(\cos t)=\cos(dt)$ is the Chebyshev polynomial of degree $d$. Throughout the paper we take all curves and irreducible components to be reduced, and we compute genera and projection degrees on smooth projective normalizations.
+
+\begin{introthm}\label{thm:A}
+Suppose all $d_i\ge 2$. For every closed algebraic set $C\subseteq(\mathbb P^1)^r$ of dimension at most one and every point $a\in(\mathbb P^1)^r$, the hit set
+\[
+         \{\mathbf n\in\mathbb N^r : F_{\mathbf n}(a)\in C\}
+\]
+is a finite union of sets $\mathbf u+(H\cap\mathbb N^r)$, where $\mathbf u\in\mathbb N^r$ and $H$ is a subgroup of $\mathbb Z^r$. With one common iteration time, the set of hit times is a finite union of arithmetic progressions and a finite set, even if some degrees equal one.
+\end{introthm}
+
+From Theorem~\ref{thm:A} we derive an independent proof of the full single-time dynamical Mordell--Lang statement for all closed subsets of $(\mathbb P^1)^2$, and the higher-dimensional part applies to arbitrary algebraic curves. For independent times we cannot drop $d_i\ge 2$: if we start at $(0,1)$ under the linear maps $x\mapsto x+1$ and $y\mapsto 2y$, then we hit the diagonal at the pairs $(2^k,k)$ (\cite[\S3.6]{BGT16}) that do not form a finite union of cosets of subsemigroups.
+
+\begin{table}[t!]
+\centering
+\caption{Comparison of earlier results on orbit intersections, rational semigroups, and curve dynamical Mordell--Lang with Theorems~\ref{thm:A}--\ref{thm:D}.}
+\label{tab:comparison}
+\small
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.24\textwidth} >{\raggedright\arraybackslash}p{0.35\textwidth} >{\raggedright\arraybackslash}p{0.35\textwidth} @{}}
+\toprule
+\textbf{Problem} & \textbf{Earlier results} & \textbf{This paper} \\
+\midrule
+Orbit intersections \& common iterates &
+Polynomials~\cite{GTZ08,GTZ12}; tame rational maps ($g\ge 2$ at $n=1$) and pairs with a special map~\cite{P23} &
+All complex rational maps of degree $\ge 2$ (Theorem~\ref{thm:C}, using~\cite[Thm.~1.6]{P23} for all-special pairs; settles~\cite[Conj.~4.4]{P24}) \\[4pt]
+Low-genus curves $A^n(x)=B^m(y)$ &
+Polynomials and tame rational maps~\cite{P22}; general genus bounds~\cite{P25} &
+All pairs with at least one nonspecial map (Theorem~\ref{thm:C}, settling~\cite[Conj.~4.2]{P24}) \\[4pt]
+Left-reversible \& amenable semigroups (with a nonspecial map) &
+Full equivalence for polynomial and tame semigroups~\cite[Thms.~1.1, 1.6]{P22}; partial implications~\cite{P22,P24} &
+Full equivalence $(1)\Leftrightarrow(2)\Leftrightarrow(3)\Leftrightarrow(4)\Leftrightarrow(5)$ for all degree $\ge 2$ semigroups with a nonspecial map (Theorem~\ref{thm:C}, settling~\cite[Conjs.~4.3, 5.1]{P24}) \\[4pt]
+Multi-time curve DML in $(\mathbb P^1)^r$ &
+Diagonalizable semiabelian maps~\cite{GTZ11}; polynomial linear relations~\cite{GTZ12}; single-time curves~\cite{BGKT12} and products~\cite{Mis26,XYZ26,Zh26} &
+All curves under independent nonlinear rational maps, plus independent single-time proof for curves and $(\mathbb P^1)^2$ (Theorem~\ref{thm:A}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+If an orbit hits a curve $C\subseteq(\mathbb P^1)^r$ infinitely often at independent times and we shift back by any time tuple $\mathbf m$, then we produce infinitely many rational points on the pullback curve $F_{\mathbf m}^{-1}(C)$. Faltings' theorem then forces some irreducible component of $F_{\mathbf m}^{-1}(C)$ to have genus $\le 1$. In our second theorem we show that whenever at least one coordinate map is nonspecial, this bounded-genus pullback property along roughly balanced degree tuples is equivalent to periodicity of $C$.
+
+\begin{introthm}\label{thm:B}
+Suppose $r\ge 2$, all $d_i\ge 2$, at least one $f_i$ is nonspecial, and $C\subseteq(\mathbb P^1)^r$ is an irreducible curve dominating every factor. Then $F_{\mathbf t}(C)=C$ for some $\mathbf t\in\mathbb Z_{>0}^r$ if and only if there exist constants $c\ge 1$ and $h\ge 0$ and an infinite sequence of distinct tuples $\mathbf n\in\mathbb N^r$ satisfying
+\begin{equation}\tag{1}\label{eq:1}
+                  \frac{\max_i d_i^{n_i}}{\min_i d_i^{n_i}}\le c,
+\end{equation}
+such that each $F_{\mathbf n}^{-1}C$ has an irreducible component of geometric genus at most $h$. Here $c$ and $h$ may depend on $C$. When $r=2$, for any fixed $c\ge 1$ and $h\ge 0$, the sums of the degrees of either projection over \emph{all} such components at any single tuple $\mathbf n$ satisfying~\eqref{eq:1} are uniformly bounded. In fact, only finitely many distinct such curves occur over all tuples satisfying~\eqref{eq:1} in dimension two.
+\end{introthm}
+
+If we apply Theorems~\ref{thm:A} and~\ref{thm:B} to the diagonal in $\mathbb P^1\times\mathbb P^1$, then we settle~\cite[Conjectures~4.2, 4.3, 4.4, and~5.1]{P24}, where the semigroup product is composition and we assume no finite generation.
+
+\begin{introthm}\label{thm:C}
+For complex rational maps $A,B$ of degree at least two, if an orbit of $A$ and an orbit of $B$ have infinite intersection, then $A^k=B^l$ for some $k,l>0$. More generally, if every curve
+\begin{equation}\tag{2}\label{eq:2}
+                     A^n(x)=B^m(y),\qquad n,m>0,
+\end{equation}
+has an irreducible component of genus at most one, then either both maps are special or they share a common iterate.
+
+For a semigroup $\mathcal S$ of rational maps of degree at least two containing a nonspecial element, the following five conditions are equivalent.
+\begin{enumerate}
+\item $\mathcal S$ admits a two-sided invariant mean.
+\item $\mathcal S$ admits a left invariant mean.
+\item $\mathcal S$ is left reversible, meaning that $A\mathcal S\cap B\mathcal S\ne\varnothing$ for every pair $A,B\in\mathcal S$.
+\item Any two elements of $\mathcal S$ have a common iterate.
+\item $\mathcal S$ is contained in the union of the centralizers of the positive iterates of some nonspecial rational map of degree at least two.
+\end{enumerate}
+\end{introthm}
+
+When we study bounded-genus pullbacks of a curve $C\subset\mathbb P^1\times\mathbb P^1$ under $(A^n,B^m)$, we build a fibre square that cancels $B^m$ and maps onto the self fibre product $A^n(x)=A^n(x')$. Behind Theorems~\ref{thm:A}, \ref{thm:B}, and~\ref{thm:C} lies a uniform lower bound that we prove on the genus-to-degree ratio of new components of the iterated self fibre products of a single nonspecial rational map.
+
+\begin{introthm}\label{thm:D}
+For a nonspecial rational map $f$ of degree at least two, let $C$ range over the irreducible components of
+\begin{equation}\tag{3}\label{eq:3}
+          f^n(x)=f^n(y),\qquad f^{n-1}(x)\ne f^{n-1}(y)
+                    \ \text{generically}.
+\end{equation}
+If $a(C)$ denotes the degree of the first projection from $C$ to $\mathbb P^1$, then
+\begin{equation}\tag{4}\label{eq:4}
+                 \frac{2g(C)-2}{a(C)}\longrightarrow+\infty
+                  \quad\text{as } n\longrightarrow\infty
+\end{equation}
+uniformly over all such components $C$ at depth $n$, in the sense that $\min_C (2g(C)-2)/a(C)\to+\infty$ as $n\to\infty$. Both projections on $C$ have the same degree.
+\end{introthm}
+
+Figure~\ref{fig:genus-growth} and Table~\ref{tab:comparison} show how our results extend earlier work, and a simple quadratic example illustrates why depth-$1$ tameness fails even though Theorem~\ref{thm:D} holds. Take the non-polynomial rational map $f(z)=z^{-2}+1$ plotted in Figure~\ref{fig:genus-growth}, whose critical points are $0$ and $\infty$ with the infinite forward orbit
+\[
+       0\longmapsto \infty \longmapsto 1 \longmapsto 2 \longmapsto \frac{5}{4} \longmapsto \frac{41}{25} \longmapsto \cdots.
+\]
+Its postcritical set $P$ is an infinite subset of $(0,\infty]$, and since any special map is postcritically finite, $f$ is nonspecial. Since $f(u)=f(v)$ holds if and only if $v=\pm u$, we let $C_n$ be $\{f^{n-1}(x)+f^{n-1}(y)=0\}$, which is the unique new part of~\eqref{eq:3} at depth $n$. For $n\ge 2$ the finite branch values of $f^{n-1}$ lie in $(0,\infty)$ while those of $-f^{n-1}$ lie in $(-\infty,0)$. Since the monodromy loop around $\infty$ is the inverse product of the finite loops, the simultaneous monodromy group of $(f^{n-1},-f^{n-1})$ is the full direct product, and $C_n$ is geometrically irreducible for $n\ge 1$. At $n=1,2$ we have $g(C_1)=g(C_2)=0$ with $(2g-2)/a=-2,-1$ (outside~\cite{P22,P23}), yet by Riemann--Hurwitz we have
+\[
+       \frac{2g(C_n)-2}{a(C_n)} = 3\cdot 2^{n-2}-4 \qquad (n\ge 2),
+\]
+which grows exponentially with $n$.
+
+\subsection*{Prior work and proof overview}
+
+In Theorem~\ref{thm:C} we extend the orbit results of Ghioca--Tucker--Zieve~\cite{GTZ08} for equal-degree polynomials, \cite[Theorem~1.1]{GTZ12} for general polynomials, and Pakovich~\cite[Theorem~1.2]{P23} for tame maps, while we invoke~\cite[Theorem~1.6]{P23} when at least one map is special. Earlier Pakovich settled the low-genus and semigroup conjectures for polynomial and tame semigroups in~\cite{P22} (\cite[p.~98]{P24}) and gave general genus lower bounds for fibre products in~\cite{P25}. With Theorem~\ref{thm:A} we answer the independent-time question of Ghioca--Tucker--Zieve~\cite[Question~1.6(b)]{GTZ12} and~\cite[Question~1.4]{GTZ11} (\cite[Question~3.6.0.1]{BGT16}) for all algebraic curves, and in the all-special case we apply their diagonalizable semiabelian theorem~\cite{GTZ11}.
+
+Related single-time dynamical Mordell--Lang theorems on products of curves are due to Benedetto--Ghioca--Kurlberg--Tucker~\cite{BGKT12} for diagonal maps on $(\mathbb P^1)^g$ without non-exceptional superattracting periodic points, Mishra~\cite[Theorems~1.1 and~1.3]{Mis26} for arbitrary endomorphisms of products of smooth projective curves and relatively \'etale systems over $\mathbb C$, Xie--Yang--Zheng~\cite{XYZ26} for split self-maps of an affine curve times a projective curve over $\overline{\mathbb Q}$, and Zhang~\cite[Theorem~1.1]{Zh26} for split endomorphisms of products of curves over $\mathbb C$ with effective common-difference bounds. Those papers treat simultaneous iteration, yet in Theorem~\ref{thm:A} we handle independent iteration times and also get an independent proof of the single-time case for curves in $(\mathbb P^1)^r$ and all closed subsets of $(\mathbb P^1)^2$. We use none of~\cite{Mis26}, \cite{XYZ26}, or~\cite{Zh26} in our proofs.
+
+When we cite~\cite{GTZ12}, \cite{Mi}, and~\cite{Mo} we refer to the published papers and follow the theorem and question numbers of the authors' manuscript versions: arXiv:0807.3576 for~\cite{GTZ12}, arXiv:math/0402147 for~\cite{Mi}, and arXiv:math/9809016 for~\cite{Mo}.
+
+Our proof of Theorem~\ref{thm:D} in Sections~\ref{sec:2}--\ref{sec:6} goes by contradiction. If~\eqref{eq:4} fails, then from Lemma~\ref{lem:2.1} we extract a compatible sequence of components $C_n$ of genus $\le 1$ at \emph{every} depth $n\ge 1$. Over a regular base point those curves give us monodromy-invariant correspondences on the inverse tree, and we apply Riemann--Hurwitz in Section~\ref{sec:2} so that the expected discrepancy of reciprocal cycle lengths $|\ell_n(u)^{-1}-\ell_n(v)^{-1}|$ is at most $4d^{-n}$. Then we reuse those correspondences inside subtrees in Sections~\ref{sec:3} and~\ref{sec:4} with independent fair coin flips, where we build $G_n$-invariant Markov transitions $J_{k,n}$ that scatter any starting sheet onto branch-free depth-$k$ prefixes and keep expected reciprocal discrepancies exponentially small. When kernel orbits stabilize at a finite depth $L$, we prove that deep sheets sharing a length-$L$ prefix have a deterministic limiting ramification weight $\nu(w)$ away from periodic critical cycles. Hence the postcritical set $P$ is finite.
+
+Suppose a periodic critical point has an infinite backward orbit. Here we truncate unbounded cycle lengths by $\infty$ in Section~\ref{sec:5}, group sheets into connected components of the subtree-transition graph, and get a L\"uroth factorization $f^n=U_n\circ V_n$ with $\deg V_n\ge 2^n$ on which the truncated labels are constant on fibres of $V_n$. Next we write Riemann--Hurwitz for $V_n$ in Section~\ref{sec:6} as $2=D_n\chi+\Delta$ with $3\le\Delta\le C_\Delta$ and force the orbifold Euler characteristic $\chi$ into the forbidden Hurwitz gap $(-1/42,0)$ (Figure~\ref{fig:euler-gap}). That rules out non-exceptional periodic critical points and lets us classify $f$ as Latt\`es, power, or signed Chebyshev.
+
+After that we form the normalized fibre square of bounded-genus pullbacks in Section~\ref{sec:7}, cancel $B^m$, and turn~\eqref{eq:4} into a uniform bound on the sum of all projection degrees. Then we prove finiteness of curves and Theorem~\ref{thm:B} via Moriwaki heights in Section~\ref{sec:8}, prove Theorem~\ref{thm:A} in Section~\ref{sec:9}, deduce Theorem~\ref{thm:C} in Section~\ref{sec:10}, and discuss open problems in Section~\ref{sec:11}. Standard background verifications for Moriwaki heights over finitely generated fields and Cassels' $p$-adic interpolation for degree-one maps appear in Appendix~\ref{app:aux}.
+
+\section{A persistent family and its monodromy}\label{sec:2}
+
+First we verify the final assertion of Theorem~\ref{thm:D}: for any rational map $f$ of degree $d\ge 2$ and any irreducible component $C$ of~\eqref{eq:3} at depth $n$, both coordinate projections on $C$ have the same degree. Indeed, over a regular base point $t$ outside the branch values of $f^n$, the smooth locus of $C$ selects a single simultaneous monodromy orbit $\Omega(t)\subset f^{-n}(t)\times f^{-n}(t)$; since the monodromy group of $f^n$ acts transitively on the $d^n$ sheets $f^{-n}(t)$, both marginals of the uniform law on $\Omega(t)$ are uniform, so both projections have degree $|\Omega(t)|/d^n$.
+
+Throughout Sections~\ref{sec:2}--\ref{sec:6} we fix a rational map $f$ of degree $d=\deg f\ge 2$ for which~\eqref{eq:4} fails, and we prove that $f$ is special.
+
+\begin{lemma}\label{lem:2.1}
+There exists a sequence of irreducible components $C_n$ in~\eqref{eq:3}, one for every $n\ge 1$, such that $g(C_n)\le 1$ and $(f,f)(C_{n+1})=C_n$ for all $n\ge 1$.
+\end{lemma}
+
+\begin{proof}
+Since~\eqref{eq:4} fails, we may fix a bound $R>0$ and an infinite sequence of components $C$ at depths $n\to\infty$ with $(2g(C)-2)/a(C)\le R$. For any $1\le j\le n$ the image $C'=(f^{n-j},f^{n-j})(C)$ is an irreducible component at depth $j$ that still satisfies the non-equality in~\eqref{eq:3}, and all projections are finite and surjective. If we let $s$ be the degree of the induced morphism on smooth projective normalizations, then by Riemann--Hurwitz we have
+\[
+           s\,a(C')=d^{n-j}a(C),\qquad s(2g(C')-2)\le 2g(C)-2.
+\]
+If we combine these two relations with $(2g(C)-2)/a(C)\le R$ and $a(C')\le d^j$, then we get
+\[
+           2g(C')-2 \le \frac{R\,a(C')}{d^{n-j}} \le R\,d^{2j-n}.
+\]
+For every fixed depth $j$ the right-hand side is $<2$ for all sufficiently large $n$. Hence every such image $C'$ eventually has genus $\le 1$. Since there are only finitely many components at every depth, we extract a subsequence with a fixed depth-$1$ image $C_1$, refine it to fix a depth-$2$ image $C_2$, and continue inductively. Our sequence $(C_n)_{n\ge 1}$ then satisfies $g(C_n)\le 1$ and $(f,f)(C_{n+1})=C_n$.
+\end{proof}
+
+\subsection{Sheets and cycles}\label{sec:2.1}
+
+For our map $f$, we let the postcritical set be
+\[
+             P=\bigcup_{j\ge 1} f^j(\operatorname{Crit} f).
+\]
+Since $P$ is countable, we may pick a base point $t\in\mathbb P^1\setminus P$ and build above it the rooted tree of iterated preimages with levels $T_n(t)=f^{-n}(t)$ and edges directed by $f$. Distinct levels are disjoint, and all vertices lie outside $P$ and have $d$ children. At any finite level $n\ge 1$ we let $G_n$ be the monodromy group of $f^n$ on the $d^n$ sheets $T_n(t)$. Since the covering space $\mathbb P^1\setminus f^{-n}(\operatorname{Br}(f^n))$ is connected, $G_n$ acts transitively on $T_n(t)$. For $j\le n$ the restriction map $G_n\to G_j$ is surjective, since we can deform any loop in the complement of $\operatorname{Br}(f^j)$ off the finitely many extra punctures in $\operatorname{Br}(f^n)$. Throughout our proof we work strictly with finite covers, where we puncture $\mathbb P^1$ at the branch set of whichever finite level we consider.
+
+Given a point $b\in\mathbb P^1$ we let $\tau$ be the monodromy permutation induced by a small positive loop around $b$ that we transport to $t$ along an access path. At depth $n$ if we write $f^n$ in local power coordinates, then we read off that the cycles of $\tau$ match the points $z\in f^{-n}(b)$ bijectively and their lengths are the local degrees $e_{f^n}(z)$. If we pick a prefix vertex $u\in T_i(t)$ at depth $i\le n$ that has cycle length $\ell$ and specializes to a point $w$ above $b$, and we lift our access path to $u$, then $\ell$ turns around $b$ lift to one positive turn around $w$. Thus $\tau^\ell$ acts on the descendants of $u$ at depth $n$ as an inertia loop around $w$ for $f^{n-i}$, and the cycle length of any descendant $v$ of $u$ is $\ell$ times its cycle length under that return permutation at $w$. Throughout we write $\ell_n(v)$ for the cycle length of $v\in T_n(t)$ under our chosen inertia loop. Whenever $w\notin P$ the map $f^{n-i}$ is unramified over $w$, so we have the constant cycle length $\ell_n(v)=\ell$ on all descendants $v$ of $u$.
+
+\subsection{The correspondence}\label{sec:2.2}
+
+Here we convert our genus bound $g(C_n)\le 1$ into an estimate on the inertia cycle lengths of sheets that $C_n$ pairs together. We work with reciprocal cycle lengths $\ell_n(u)^{-1}$ since in Riemann--Hurwitz (and in the orbifold Euler characteristic of Section~\ref{sec:6}) a ramification index $\ell$ contributes $1-\ell^{-1}$ per sheet.
+
+Over the complement of $\operatorname{Br}(f^n)$ the fibre product of two copies of the \'etale cover $f^n$ is again \'etale, and since the smooth locus of the irreducible component $C_n$ is connected there, we associate to $C_n$ one orbit
+\[
+                    \Omega_n(t)\subset T_n(t)\times T_n(t)
+\]
+under simultaneous monodromy. By~\eqref{eq:3} any pair $(u,v)\in\Omega_n(t)$ has distinct first edges, and since $G_n$ acts transitively on $T_n(t)$, we deduce that both marginals of the uniform law on $\Omega_n(t)$ are uniform on $T_n(t)$. By the compatibility $(f,f)(C_{n+1})=C_n$ and transitivity of the monodromy action on $\Omega_j(t)$, when we project the uniform law on $\Omega_n(t)$ to an earlier level $j\le n$ we recover the uniform law on $\Omega_j(t)$. We may also run the same construction over any other base point $t'\notin P$ compatibly with path transport.
+
+For our ramification count we let $a_n$ be $a(C_n)$ so that $|\Omega_n(t)|=d^n a_n$, and for a pair $(u,v)\in\Omega_n(t)$ we let $\ell$ be the simultaneous cycle length $\operatorname{lcm}(\ell_n(u),\ell_n(v))$ under $(\tau,\tau)$. On the smooth projective normalization of $C_n$ this simultaneous cycle lies over a point whose ramification index for the first projection is $\ell/\ell_n(u)$. It therefore contributes $\ell/\ell_n(u)-1$ to the ramification degree of the first projection, and since there are $\ell$ ordered pairs in the cycle, a single pair contributes
+\[
+       \frac{\ell/\ell_n(u)-1}{\ell} = \frac{1}{\ell_n(u)}-\frac{1}{\ell}.
+\]
+Since $g(C_n)\le 1$, by Riemann--Hurwitz we bound the total ramification degree of either projection by $2a_n$. If we sum over all pairs in $\Omega_n(t)$ and both projections, then at any $b\in\mathbb P^1$ we derive the bound
+\begin{equation}\tag{5}\label{eq:5}
+  \mathbb E_{\Omega_n(t)}
+       \left|\frac1{\ell_n(u)}-\frac1{\ell_n(v)}\right|
+       \le \mathbb E_{\Omega_n(t)}
+       \left(\frac1{\ell_n(u)}+\frac1{\ell_n(v)}-\frac2\ell\right)
+       \le 4d^{-n}.
+\end{equation}
+In~\eqref{eq:5} we need neither an upper bound on $a_n$ nor any hypothesis on the critical portrait of $f$.
+
+\section{Changing edges inside the tree}\label{sec:3}
+
+A single correspondence $\Omega_n(t)$ alters only the first edge of a sheet, yet we need sheets in different subtrees to share the same ramification statistics. In this section we reuse the correspondences $\Omega_{n-i}$ inside depth-$i$ subtrees and flip independent fair coins at steps $i=0,\ldots,k-1$. Thus we build a $G_n$-invariant Markov transition $J_{k,n}$ that scatters every starting sheet off the sparse postcritical prefixes of length $k$ (onto branch-free prefixes whose continuation cycle lengths are constant) and keeps the expected reciprocal discrepancy~\eqref{eq:7} exponentially small. Then we prove that the orbits of the kernel $N_{n,k}=\ker(G_n\to G_k)$ stabilize at a finite depth $L$. Hence the conditional law of the length-$k$ output prefix is determined by the length-$L$ prefix of the input.
+
+By a \emph{coupling} on $T_n(t)$ we mean a joint probability measure on $T_n(t)\times T_n(t)$ whose marginals are uniform, and whenever we condition on the first coordinate we also view a coupling as a Markov transition on $T_n(t)$.
+
+For any $n\ge 1$ and $0\le i<n$ we define a transition $K_{i,n}$ on $T_n(t)$ as follows. First we draw a uniform prefix vertex $w\in T_i(t)$ at depth $i$, and inside the subtree rooted at $w$ we sample a pair of level-$n$ descendants from the uniform law on $\Omega_{n-i}(w)$. By construction $K_{i,n}$ preserves the first $i$ edges of a sheet, alters the $(i+1)$-st edge, and preserves the uniform law on $T_n(t)$. Its joint law is invariant under $G_n$. Indeed by multiplicativity of local degrees $\operatorname{Br}(f^n)$ contains both $\operatorname{Br}(f^i)$ and $f^i(\operatorname{Br}(f^{n-i}))$, hence any loop at $t$ avoiding $\operatorname{Br}(f^n)$ transports the depth-$i$ prefix $w$ along a lifted path avoiding $\operatorname{Br}(f^{n-i})$, and along that path the global algebraic component $C_{n-i}$ transports $\Omega_{n-i}$ compatibly. In particular for this invariance we need no independence of monodromy across distinct subtrees. Also for every $j$ with $i<j\le n$ the projection of the joint law of $K_{i,n}$ to depth $j$ recovers the joint law of $K_{i,j}$.
+
+Suppose we draw $(u,v)$ from the joint law of $K_{i,n}$. If we condition on the shared prefix of length $i$ (whose cycle length we denote by $\ell_i$), then we apply~\eqref{eq:5} to the return permutation of Section~\ref{sec:2.1} on the subtree of depth $n-i$, and after we divide the reciprocal discrepancy by $\ell_i\ge 1$ we deduce
+\begin{equation}\tag{6}\label{eq:6}
+          \mathbb E_{K_{i,n}}\left|\ell_n(u)^{-1}-\ell_n(v)^{-1}\right|
+                         \le 4d^{-(n-i)}.
+\end{equation}
+
+For any fixed $1\le k\le n$ we apply the transitions $K_{0,n}, K_{1,n}, \ldots, K_{k-1,n}$ in sequence, and at every step we flip an independent fair coin so that we choose between $K_{i,n}$ and the identity. For this composite transition we let $J_{k,n}$ be the resulting law, and we record three properties.
+\begin{enumerate}
+\item The joint law of $J_{k,n}$ is $G_n$-invariant and has uniform marginals.
+\item If we start from \emph{any} sheet $u\in T_n(t)$, then the probability that the output of $J_{k,n}$ has a prescribed prefix of length $k$ is $\le 2^{-k}$. Indeed at step $i$ (conditioned on all earlier steps) $K_{i,n}$ always alters the $(i+1)$-st edge whereas the identity keeps it, so at most one of our two coin outcomes can match the prescribed $(i+1)$-st edge, and no later step changes the first $i+1$ edges.
+\item For any inertia loop, since all intermediate marginals are uniform, from the triangle inequality and~\eqref{eq:6} we get
+\begin{equation}\tag{7}\label{eq:7}
+       \mathbb E_{J_{k,n}}\left|\ell_n(u)^{-1}-\ell_n(v)^{-1}\right|
+               \le 4\sum_{i=0}^{k-1}d^{-(n-i)}.
+\end{equation}
+\end{enumerate}
+
+For the kernel-orbit stabilization that we use in Section~\ref{sec:4}, we fix $k\ge 1$ and we let
+\[
+       N_{n,k}=\ker(G_n\to G_k)\qquad (n\ge k).
+\]
+Since $N_{n,k}$ is normal in $G_n$ and $G_n$ acts transitively on $T_n(t)$, the quotient $G_n/N_{n,k}\cong G_k$ permutes the orbits of $N_{n,k}$ transitively, and we conclude that $N_{n,k}$ has $\le |G_k|$ orbits on $T_n(t)$. Since the restriction map $N_{n+1,k}\to N_{n,k}$ is surjective, any $N_{n+1,k}$-orbit projects onto an $N_{n,k}$-orbit. Hence the number of $N_{n,k}$-orbits on $T_n(t)$ is nondecreasing in $n\ge k$ and is bounded above by $|G_k|$.
+
+We may therefore pick an integer $L\ge k$ such that for all $n\ge L$, any $N_{n,k}$-orbit on $T_n(t)$ is the full preimage of an $N_{L,k}$-orbit on $T_L(t)$. Since $N_{n,k}$ acts trivially on level-$k$ prefixes and preserves the joint law of $J_{k,n}$, for all $n\ge L$ we deduce that the conditional probability that the output of $J_{k,n}$ has a given prefix of length $k$ given an input $u\in T_n(t)$ is determined by the length-$L$ prefix of $u$. Here we rely solely on invariance of the \emph{joint} law, and we assume no compatibility of the conditioned transitions across depths.
+
+\section{Points outside critical cycles}\label{sec:4}
+
+In this section we prove that $f$ is postcritically finite and carries an exact orbifold weight function $\nu$ that satisfies $\nu(b)=e_f(z)\nu(z)$ away from periodic critical cycles. Since $J_{k,n}$ sends probability mass $\ge 1/2$ of any input onto branch-free prefixes and keeps expected reciprocal-length discrepancies exponentially small, we show that the limiting backward ramification factor $R_\infty(w)$ outside critical cycles is deterministic.
+
+Inside $P$ we let $S$ be the union of all periodic cycles of $f$ that contain a critical point, which is a finite forward-invariant subset of $P$. Whenever $b\notin S$, no inverse path ending at $b$ can visit a critical point more than once. Hence we bound all local degrees above $b$ in any iterate $f^j$ by
+\[
+                       M_0=\prod_{z\in\operatorname{Crit} f}e_f(z).
+\]
+In the same way we get a constant $N_P$, independent of $b$ and $j$, such that at most $N_P$ distinct points of $P$ map to $b$ under $f^j$. Indeed an infinite critical orbit has at most one preimage of $b$ at depth $j$, and the union of all finite critical orbits is finite.
+
+For a point $w\in\mathbb P^1$ we consider the backward random walk starting at $w$ that steps from a point to a preimage $z$ with probability $e_f(z)/d$, where we let $R_j(w)$ be the product of the local degrees along the first $j$ steps and we let $R_\infty(w)=\lim_{j\to\infty} R_j(w)\in\{1,2,\ldots,\infty\}$ be its nondecreasing limit. From the cycle description we gave in Section~\ref{sec:2.1} we read off that the law of $R_j(w)$ is the distribution of cycle lengths for an inertia loop about $w$ on a uniform sheet of $T_j(t)$. If we condition on a fixed prefix sheet $u\in T_i(t)$ that specializes to $w$ over $b$ with cycle length $\ell_i$, then the continuation cycle length at depth $n\ge i$ is distributed as $\ell_i R_{n-i}(w)$.
+
+\begin{lemma}\label{lem:4.1}
+For every $w\in\mathbb P^1$ whose forward orbit avoids $S$, the random variable $R_\infty(w)$ is almost surely equal to a single positive integer $\nu(w)$. At most four such points satisfy $\nu(w)>1$.
+\end{lemma}
+
+\begin{proof}
+Given $b\notin S$ we choose $k\ge 1$ large enough that $N_P M_0\,2^{-k}<1/2$, and we let $L\ge k$ be the stabilization depth we built at the end of Section~\ref{sec:3}, which depends on the monodromy tower and not on $b$ or on any choice of access paths. At depth $k$ at most $N_P$ points of $P$ lie above $b$ and all such points have cycle length $\le M_0$. Thus at most $N_P M_0$ sheets of $T_k(t)$ specialize into $P$, and we call all remaining level-$k$ prefixes \emph{good}. Any continuation of a good prefix keeps the same cycle length at all deeper levels, and by Property~2 of $J_{k,n}$ we have probability mass $\ge 1/2$ entering good prefixes from any input sheet.
+
+Across all finite levels $n$ we build a compatible system of inertia permutations about $b$. At level $n$ we pick a small positive loop around $b$ avoiding $\operatorname{Br}(f^n)\setminus\{b\}$ and an access path from $t$ avoiding $\operatorname{Br}(f^n)$. As $n$ grows we shrink the loop radius and perturb the access path slightly off any newly added branch points (since we do not yet know that $P$ is finite). Since the newly punctured points stay outside the small loop at all levels, we keep the lifted permutations in the same conjugacy class so that they project compatibly.
+
+Fix an input prefix of length $L$ and an integer $n\ge L$. From the invariance property we proved at the end of Section~\ref{sec:3} we deduce that the conditional output law on level-$k$ prefixes is identical for all inputs $u\in T_n(t)$ that share this length-$L$ prefix. Since the good prefixes carry total mass $\ge 1/2$ and there are $\le d^k$ prefixes at depth $k$, there is a good output prefix receiving conditional mass $\ge 1/(2d^k)$ from all inputs $u$ with our chosen length-$L$ prefix. For that good output prefix we let $\ell_0$ be its constant cycle length (which may depend on $n$ at first). Whenever an input $u$ satisfies $\ell_n(u)\neq \ell_0$, both $\ell_n(u)$ and $\ell_0$ are bounded by $M_0$. Hence we have $|\ell_n(u)^{-1}-\ell_0^{-1}|\ge M_0^{-2}$ and the conditional expected discrepancy in~\eqref{eq:7} is $\ge (2d^k M_0^2)^{-1}$. Since our chosen length-$L$ input prefix carries uniform mass $d^{-L}$, from~\eqref{eq:7} we deduce
+\[
+       \mathbb P\bigl(\ell_n(u)\neq \ell_0 \mid \text{length-}L\text{ prefix}\bigr)
+       \le 8 d^{L+k} M_0^2 \sum_{i=0}^{k-1} d^{-(n-i)}.
+\]
+
+As $n\to\infty$ with $k$ and $L$ fixed, the right-hand side tends to zero. Since $\ell_0$ lies in the finite set $\{1,\ldots,M_0\}$, we pass to a subsequence along which $\ell_0$ is constant, and the conditional cycle length converges in distribution to $\ell_0$. On the other hand if the length-$L$ prefix specializes to $w\in f^{-L}(b)$ with cycle length $\ell_L$, then the continuation cycle length is distributed as $\ell_L R_{n-L}(w)$, where $R_j(w)$ increases monotonically and almost surely to an integer limit $R_\infty(w)\in\{1,\ldots,M_0\}$. Since this sequence converges in distribution along a subsequence to a constant, we conclude that $R_\infty(w)=\ell_0/\ell_L$ almost surely at all $w\in f^{-L}(b)$.
+
+If $w\in\mathbb P^1$ has a forward orbit avoiding $S$, then we let $b$ be $f^L(w)\notin S$. Since any preimage of $b$ at depth $L$ is the specialization of a prefix sheet, $R_\infty(w)$ is almost surely a deterministic integer $\nu(w)$. For the finiteness bound we apply Riemann--Hurwitz to $f^j$: since a preimage of local degree $r$ contributes $r-1$ when we sum over its $r$ sheets, we get
+\begin{equation}\tag{8}\label{eq:8}
+          \sum_{b\in\mathbb P^1}
+             \mathbb E\bigl(1-1/R_j(b)\bigr)=2-2d^{-j}.
+\end{equation}
+Any finite set of $N$ points with deterministic limits $\nu(w)\ge 2$ contributes $\ge N/2$ to the limit of~\eqref{eq:8} as $j\to\infty$. Since that limit is $2$, at most four such points satisfy $\nu(w)>1$.
+\end{proof}
+
+Whenever the forward orbit of $b$ avoids $S$, any inverse step $z\in f^{-1}(b)$ occurs with positive probability $e_f(z)/d$, and from determinism of $R_\infty$ we read off the exact ramification identity
+\begin{equation}\tag{9}\label{eq:9}
+                        \nu(b)=e_f(z)\nu(z).
+\end{equation}
+From~\eqref{eq:9} we rule out infinite forward orbits for critical points of $f$: if a critical point $c$ had an infinite forward orbit, then its first critical value would satisfy $\nu(f(c))\ge 2$, and the integer weight $\nu$ could never drop along that orbit, which contradicts Lemma~\ref{lem:4.1}. Hence \emph{the postcritical set $P$ is finite}.
+
+As usual we call a point \emph{exceptional} if its full backward orbit is finite. Any nonempty finite backward-invariant set $E$ is permuted by $f$, and by surjectivity and cardinality we have one preimage of local degree $d$ for every point of $E$, so $E\subseteq S$. In Sections~\ref{sec:5} and~\ref{sec:6} we prove that all points of $S$ are exceptional, which lets us extend~\eqref{eq:9} to the full complement of the exceptional set.
+
+\section{Periodic critical points and monodromy blocks}\label{sec:5}
+
+Suppose $S$ is nonempty and contains a point whose full backward orbit is infinite, and under this assumption we derive a contradiction in Section~\ref{sec:6}. Inside $\mathbb P^1$ we pick a finite set $D_0$ of $\ge 3$ distinct points that eventually enter $S$. We truncate exponentially growing cycle lengths over $S$ to a single symbol $\infty$, and we group sheets connected by the transitions $K_{i,n}$ into imprimitivity blocks of size $\ge 2^n$ so that we get a factorization $f^n=U_n\circ V_n$ with $\deg V_n\ge 2^n$ whose truncated labels are constant on fibres of $V_n$. In Section~\ref{sec:6} we use $|D_0|\ge 3$ to force the excess $\Delta\ge 3$ in Riemann--Hurwitz~\eqref{eq:13} and drive the orbifold Euler characteristic $\chi=(2-\Delta)/\deg V_n$ into the forbidden gap $(-1/42,0)$. Throughout we let $P_*$ be the finite subset of points in $P$ whose forward orbit eventually enters $S$.
+
+\subsection{Truncating the unbounded lengths}\label{sec:5.1}
+
+For a periodic cycle $Z\subseteq S$ we let $\lambda_Z>1$ be the geometric mean of the local degrees $e_f(w)$ as $w$ traverses $Z$. Whenever $f^n(z)\in Z$ and $j\ge 0$ is the first time at which $f^j(z)\in Z$, we have
+\begin{equation}\tag{10}\label{eq:10}
+                 c_1\lambda_Z^{n-j}\le e_{f^n}(z)
+                             \le c_2\lambda_Z^{n-j}
+\end{equation}
+for constants $c_1,c_2>0$ independent of $n$ and $z$, since before $z$ enters $Z$ its path cannot repeat a critical point and after entry an incomplete turn around $Z$ modifies the product by a bounded factor.
+
+Since $P_*\cup D_0$ is finite, we can pick $\delta>0$ small enough that for all sufficiently large $n$, all points $z\in P_*\cup D_0$ satisfy $e_{f^n}(z)\ge \delta\lambda_Z^n$ for their destination cycle $Z\subseteq S$, and we fix such an $n$. Over an inertia loop about $b\in Z$ we call a level-$n$ sheet \emph{high} if its cycle length is $\ge \delta\lambda_Z^n$ and \emph{low} otherwise. By~\eqref{eq:10} any point $z$ that yields a high sheet enters $Z$ by time
+\[
+       j\le \frac{\log(c_2/\delta)}{\log\lambda_Z},
+\]
+so we get a bound independent of $n$ on the total number of distinct points of $\mathbb P^1$ that yield high sheets (summed over all $b\in S$). For this $n$ we label all high sheets by $\infty$ and all low sheets by their actual cycle lengths. By our choice of $\delta$ a low sheet specializes outside $P$ and keeps its exact cycle length at all deeper levels $r\ge n$, yet a high sheet can never shrink in cycle length. Hence our labels persist at all deeper levels when we hold the threshold $\delta\lambda_Z^n$ fixed.
+
+Over an inertia loop about $b\notin S$, for $n$ sufficiently large any point $z\in f^{-n}(b)$ either avoids $S$ forever or lies outside $P$, since all points of $P_*$ have already entered $S$. In the latter case we have $R_\infty(z)=1$, and in either case we assign to a level-$n$ sheet at $z$ the integer label
+\begin{equation}\tag{11}\label{eq:11}
+                  e_{f^n}(z)\cdot\bigl(\text{the almost sure value of } R_\infty(z)\bigr).
+\end{equation}
+This integer is the limit in probability of the cycle lengths of uniform continuations of the sheet. It is always $\ge$ the level-$n$ cycle length, with equality whenever $z\notin P$, and it is $1$ whenever $b\notin P$.
+
+\subsection{A common partition for all loops}\label{sec:5.2}
+
+For any sufficiently large $n$ we form an undirected graph on $T_n(t)$ where we put an edge between an input sheet $u$ and any sheet $v$ that occurs with positive probability under $K_{i,n}$ for some $0\le i<n$. Since all transitions $K_{i,n}$ have $G_n$-invariant joint laws, this graph is $G_n$-invariant. Any possible output of our composite transition $J_{n,n}$ lies in the same connected component as the starting sheet, and by Property~2 of Section~\ref{sec:3} an individual output has conditional probability $\le 2^{-n}$. Hence we conclude that all connected components have $\ge 2^n$ vertices. Since any edge comes from a compatible transition $K_{i,n}$ whose reciprocal-length discrepancy vanishes asymptotically at deeper levels, we prove that all sheets in a connected component share one truncated label.
+
+\begin{lemma}\label{lem:5.1}
+For every inertia loop, the labels defined in Section~\ref{sec:5.1} are constant on each connected component of this graph.
+\end{lemma}
+
+\begin{proof}
+Suppose $(u_0,v_0)$ is a directed edge of our graph coming from $K_{i,n}$ for some $0\le i<n$, and suppose we lift our chosen inertia loop compatibly to all depths $r\ge n$. By the projection property we proved in Section~\ref{sec:3}, the event that a pair $(u,v)$ sampled from $K_{i,r}$ projects to $(u_0,v_0)$ at level $n$ has fixed positive probability independent of $r$. When we condition on this event, from~\eqref{eq:6} we still deduce that the conditional expected discrepancy $\mathbb E\bigl(|\ell_r(u)^{-1}-\ell_r(v)^{-1}|\bigr)$ tends to zero as $r\to\infty$.
+
+For the branch point $b$ we check that $u_0$ and $v_0$ share one label in two cases.
+\begin{enumerate}
+\item If $b\in S$, then from two distinct labels we would get a reciprocal discrepancy bounded away from zero uniformly for all $r\ge n$. Two distinct low lengths stay fixed at all deeper levels, yet any continuation of a high sheet has length $\ge \delta\lambda_Z^n$ and therefore exceeds all low lengths.
+\item If $b\notin S$, then even after we condition jointly, the continuation lengths of $u$ and $v$ converge in probability to the labels of $u_0$ and $v_0$. Unconditionally the probability that a uniform sheet with prefix $u_0$ (or $v_0$) differs from its label tends to zero as $r\to\infty$, and when we divide by the fixed positive event probability we keep that zero limit.
+\end{enumerate}
+In neither case can the labels differ. Thus the label is constant along all edges and on all connected components.
+\end{proof}
+
+Since $G_n$ acts transitively on $T_n(t)$ and preserves our graph, the connected components form a system of imprimitivity blocks for $G_n$. Inside $G_n$ we take the stabilizer of the block that contains a chosen sheet, which contains the sheet stabilizer and acts transitively on the block. Inside the Galois closure of the function field extension of $f^n$, we let $\mathcal K_n$ be the fixed field of this block stabilizer. Since $\mathcal K_n$ lies inside the rational function field of the source $\mathbb P^1$, by L\"uroth's theorem (or Riemann--Hurwitz) $\mathcal K_n$ is rational, and from $\mathcal K_n$ we build a factorization
+\begin{equation}\tag{12}\label{eq:12}
+                 f^n=U_n\circ V_n,\qquad D_n=\deg V_n\ge 2^n,
+\end{equation}
+whose fibres over the sheets of $U_n$ are the connected components of our graph.
+
+For an inertia loop about $b\in\mathbb P^1$ we match the cycles of this loop on the blocks with the points $u\in U_n^{-1}(b)$. Any sheet cycle of $f^n$ over a block cycle meets all blocks in that cycle, and we match those sheet cycles with \emph{all} points $z\in V_n^{-1}(u)$, where their cycle lengths are $e_{U_n}(u)e_{V_n}(z)$. By Lemma~\ref{lem:5.1} all points $z\in V_n^{-1}(u)$ share one common label that depends on $u$ alone, and we denote it by $\Lambda(u)\in\mathbb Z_{>0}\cup\{\infty\}$.
+
+\section{The Euler characteristic obstruction}\label{sec:6}
+
+From the common label $\Lambda(u)$ we built in Section~\ref{sec:5.2} at any point $u$ in the target of $V_n$, we define orbifold weights by
+\[
+                 m(u)=\frac{\Lambda(u)}{e_{U_n}(u)},
+                                     \qquad \frac{\infty}{r}=\infty.
+\]
+By~\eqref{eq:11} and the product rule for local degrees in~\eqref{eq:12}, any finite weight $m(u)$ is a positive integer that satisfies $m(u)\ge e_{V_n}(z)$ for all $z\in V_n^{-1}(u)$. Also $m(u)=1$ whenever $U_n(u)\notin P$, hence only finitely many points carry weight $>1$. With the convention $1/\infty=0$, we let
+\[
+    \chi=2-\sum_u\left(1-\frac{1}{m(u)}\right),\qquad
+    \Delta=\sum_z\left(1-\frac{e_{V_n}(z)}{m(V_n(z))}\right).
+\]
+If the fibre $V_n^{-1}(u)$ consists of $r_u$ distinct points, then since $\sum_{V_n(z)=u} e_{V_n}(z)=D_n$, its contribution to $\Delta$ is
+\[
+                     r_u-\frac{D_n}{m(u)}.
+\]
+If we sum over all $u$ and apply the Riemann--Hurwitz formula $\sum_z (e_{V_n}(z)-1)=2D_n-2$ for $V_n$, then we deduce the exact identity
+\begin{equation}\tag{13}\label{eq:13}
+                              2=D_n\chi+\Delta.
+\end{equation}
+All summands of $\Delta$ lie in $[0,1]$. For a point $u$ with finite weight $m(u)$, the summand vanishes whenever $z\notin P$ by~\eqref{eq:11} and our low-label rule. For a point with $m(u)=\infty$, the summand is $1$, yet by~\eqref{eq:10} only boundedly many distinct points $z$ produce high sheets independently of $n$. On the other hand all points of our chosen set $D_0$ have label $\infty$ and contribute $1$ to $\Delta$. Hence we get uniform bounds
+\[
+       3\le \Delta \le C_\Delta
+\]
+for a constant $C_\Delta$ independent of $n$.
+
+\begin{figure}[t!]
+\centering
+\includegraphics[width=0.96\textwidth]{fig2_euler_gap.pdf}
+\caption{The orbifold Euler characteristic obstruction in Section~\ref{sec:6}. No collection of integer or infinite weights $m(u)$ can produce a value of $\chi=2-\sum_u(1-1/m(u))$ inside the Hurwitz gap $(-1/42,\,0)$. Under the assumption that a periodic critical point has infinite backward orbit, the Riemann--Hurwitz identity~\eqref{eq:13} forces $\chi=(2-\Delta)/D_n$ with $3\le\Delta\le C_\Delta$ and $D_n\ge 2^n$, driving $\chi$ directly into the forbidden gap once $D_n>42(C_\Delta-2)$.}
+\label{fig:euler-gap}
+\end{figure}
+
+By the classical Hurwitz gap, any negative value of $\chi$ satisfies $\chi\le -1/42$. We check this bound by listing the $q$ weights $m_1\le m_2\le\cdots\le m_q$ that are $>1$.
+\begin{enumerate}
+\item If $q\le 2$, then $\chi\ge 0$.
+\item If $q\ge 5$, then $\chi\le 2-5/2=-1/2$, while for $q=4$ the largest negative value is $2-(1/2+1/2+1/2+2/3)=-1/6$.
+\item If $q=3$, then $\chi<0$ means $\sum_{i=1}^3 m_i^{-1}<1$. When $m_1\ge 4$ we have $\sum m_i^{-1}\le 3/4$. When $m_1=3$ the largest sum $<1$ is $1/3+1/3+1/4=11/12$. When $m_1=2$ we need $m_2\ge 3$, and for $m_2=3$, $m_2=4$, or $m_2\ge 5$ the respective maxima $<1$ are $1/2+1/3+1/7=41/42$, $1/2+1/4+1/5=19/20$, and $1/2+1/5+1/5=9/10$.
+\end{enumerate}
+In every case, $\chi<0$ implies $\chi\le -1/42$. Yet from~\eqref{eq:13} we have
+\[
+       \chi = \frac{2-\Delta}{D_n} < 0, \qquad |\chi| \le \frac{C_\Delta-2}{2^n} \longrightarrow 0
+\]
+as $n\to\infty$, as shown in Figure~\ref{fig:euler-gap}. That contradiction proves that every point of $S$ is exceptional.
+
+We finish our proof of Theorem~\ref{thm:D} by classifying $f$ according to the cardinality of the exceptional set $S$, which is $\le 2$ by Riemann--Hurwitz. Since $\mathbb P^1\setminus S$ is completely invariant, equation~\eqref{eq:9} holds on $\mathbb P^1\setminus S$ with positive integer weights $\nu$ equal to $1$ outside $P$.
+
+\smallskip
+\noindent\emph{Case 1: $|S|=0$.} Here~\eqref{eq:9} holds on all of $\mathbb P^1$. If we apply~\eqref{eq:13} to $f$ itself (in place of $V_n$) with weights $m=\nu$, then we have $e_f(z)/\nu(f(z))=1/\nu(z)$ by~\eqref{eq:9}, so
+\[
+       \Delta = \sum_z \left(1-\frac{1}{\nu(z)}\right) = 2-\chi.
+\]
+If we substitute this into $2=d\chi+\Delta$, then we obtain $(d-1)\chi=0$ and hence $\chi=0$. Thus $(\mathbb P^1,\nu)$ is a parabolic orbifold of Euler characteristic zero, and by Milnor's classification~\cite[Theorem~4.1, equation~(7)]{Mi} we deduce that $f$ is a finite quotient of an affine map. Since $f$ has no exceptional points, that affine map lives on a torus rather than a cylinder (cylinder quotients yield power and Chebyshev maps~\cite[Lemma~3.8]{Mi}, which have exceptional points). Hence $f$ is a Latt\`es map.
+
+\smallskip
+\noindent\emph{Case 2: $|S|=2$.} Here the two exceptional points are totally ramified and permuted by $f$. If we conjugate by a M\"obius transformation to place them at $0$ and $\infty$, then we obtain $f(z)=c z^{\pm d}$ for some $c\in\mathbb C^\times$. A further scaling removes $c$, hence $f$ is conjugate to $z^{\pm d}$.
+
+\smallskip
+\noindent\emph{Case 3: $|S|=1$.} By conjugation we put the unique exceptional point at $\infty$, so $f$ is a polynomial. We assign $\infty$ the weight $\infty$ and let $m(z)$ be $\nu(z)$ for all $z\in\mathbb C$. Again from~\eqref{eq:9} we get $\Delta=\sum_z(1-1/\nu(z))=2-\chi$, and~\eqref{eq:13} for $f$ gives $(d-1)\chi=0$. Thus $\chi=0$. Since $\infty$ already contributes $1$ to $\sum_u(1-1/m(u))=2$, there are exactly two finite marked points, each of weight $2$, and by an affine conjugation we place them at $\pm 1$. For $z\in\{\pm 1\}$ equation~\eqref{eq:9} gives $\nu(f(z))=2e_f(z)\ge 2$, hence we have $f(\pm 1)\in\{\pm 1\}$ and $e_f(\pm 1)=1$. For every finite $z\notin\{\pm 1\}$ with $f(z)\in\{\pm 1\}$, equation~\eqref{eq:9} gives $e_f(z)=2$. Thus every finite root of the polynomial $(f(x)^2-1)/(x^2-1)$ has even multiplicity, and that polynomial is the square of a polynomial. If we substitute $x=(z+z^{-1})/2$, then we build a rational lift $w(z)$ satisfying
+\[
+       w(z)+\frac{1}{w(z)} = 2f\!\left(\frac{z+z^{-1}}{2}\right),
+\]
+whose zeros and poles lie only at $0$ and $\infty$. Hence we write $w(z)=c z^{\pm d}$ for some $c\in\mathbb C^\times$. Since $w+w^{-1}$ is invariant under $z\mapsto z^{-1}$, we deduce $c=\pm 1$, and $f=\pm T_d$ is a signed Chebyshev polynomial.
+
+In all three cases $f$ is special, so we have proved Theorem~\ref{thm:D}.\qed
+
+\section{A degree bound for all components of bounded genus}\label{sec:7}
+
+In this section we turn Theorem~\ref{thm:D} for a single nonspecial map $A$ into a uniform upper bound on the total projection degree of all bounded-genus components of $(A^n,B^m)^{-1}(C)$ in dimension two. Over the second coordinate $y$ we form the normalized fibre square $X\times_y X$ and keep those pairs of points that share the same image in the normalization $\widetilde C$. Every retained pair automatically satisfies $A^n(x)=A^n(x')$. That cancels $B^m$ and lets us apply Theorem~\ref{thm:D} to $A$.
+
+Suppose $r=2$ and we write $A,B$ for our two rational maps, whose degrees are $d=\deg A\ge 2$ and $e=\deg B\ge 2$. If needed we swap the two factors so that $A$ is nonspecial. For the irreducible curve $C\subseteq\mathbb P^1\times\mathbb P^1$ we let $\widetilde C$ be its smooth projective normalization, with projection degrees $p$ and $q$ to the first and second factors. For any tuple $(n,m)\in\mathbb N^2$ satisfying~\eqref{eq:1}, we let $D$ be $d^n$ and we let $E$ be $e^m$. Then $c^{-1}\le D/E\le c$.
+
+Now we let $X$ be the disjoint union of the normalizations of all irreducible components of $(A^n,B^m)^{-1}(C)$ of geometric genus $\le h$. On $X$ we write $x,y\colon X\to\mathbb P^1$ for the two coordinate projections, $a,b$ for their total degrees, and $l$ for the total degree of the induced morphism $X\to\widetilde C$. Since $(A^n,B^m)$ is a finite flat morphism (as a product of finite morphisms between smooth curves), its base change $(A^n,B^m)^{-1}(C)\to C$ is finite and flat. By going down every irreducible component has dimension one, maps onto $\widetilde C$, and dominates both factors. If we compute degrees along the two compositions $X\to\widetilde C\to\mathbb P^1$, then we get
+\begin{equation}\tag{14}\label{eq:14}
+                Da=pl,\qquad Eb=ql,\qquad a\asymp b.
+\end{equation}
+If $X$ is empty there is nothing to prove, hence we assume $X\neq\varnothing$. Since every component of $X$ contributes $\ge 1$ to both $a$ and $b$, there are $\le \min(a,b)$ components in $X$. By Riemann--Hurwitz on every component of genus $\le h$, we deduce that the total ramification degrees $R_x$ and $R_y$ of $x$ and $y$ satisfy $R_x=O_h(a)$ and $R_y=O_h(b)$.
+
+On the normalized fibre square $X\times_y X$ over the second projection $y$, we write $x$ and $x'$ for the first coordinates of the two factors. Its total degree over the $x$-line is $ab$. Inside $X\times_y X$ we retain the irreducible components on which the two points of $X$ have the same image in $\widetilde C$. Over a general point of the $y$-line the $b$ sheets of $X$ split into $\le q$ classes by their image in $\widetilde C$, and by Cauchy--Schwarz the number of ordered pairs in the same class is $\ge b^2/q$. Since equality of target branches on a general $y$-fibre persists by analytic continuation along whole components, our retained components have total degree $\ge b^2/q$ over the $y$-line. On every component of $X\times_y X$ we apply~\eqref{eq:14} to its map to the first copy of $\widetilde C$ and get
+\[
+                    \frac{\deg x}{\deg y}=\frac{pE}{qD}.
+\]
+When we multiply by $b^2/q$ and use $Da/Eb=p/q$ from~\eqref{eq:14}, we deduce that the retained components have total degree $\ge ab/q$ over the $x$-line. Since both points of any retained pair share the same image in $\widetilde C$, every retained component satisfies $A^n(x)=A^n(x')$.
+
+Over $x$ we bound the total ramification in the entire normalized fibre square $X\times_y X$ by
+\begin{equation}\tag{15}\label{eq:15}
+                         b R_x+b R_y\ll ab.
+\end{equation}
+Indeed the first projection $X\times_y X\to X$ is the base change of $y\colon X\to\mathbb P^1$ followed by normalization. At a pair of points of $X$ above the same value of $y$ with local ramification indices $i$ and $j$, the fibre square has local equation $u^i=v^j$ in suitable parameters. It splits into $\gcd(i,j)$ branches, every branch having degree $j/\gcd(i,j)$ over the first copy of $X$. Hence its contribution to ramification over the first copy is
+\[
+       j-\gcd(i,j)\le i(j-1).
+\]
+If we sum over all pairs above all values of $y$, then we get $\le b R_y$. When we apply the tower formula to $X\times_y X\to X\xrightarrow{x}\mathbb P^1$, we add $b R_x$ and recover~\eqref{eq:15}.
+
+Now we pick a large constant $M>0$ that we specify shortly. Since $A$ is nonspecial, from Theorem~\ref{thm:D} we find an integer $k\ge 1$ such that all new components of the self fibre product of $A$ at depth $>k$ satisfy $2g-2\ge M$ times their first projection degree, and with this $k$ we split our retained components of $X\times_y X$ into two groups.
+\begin{enumerate}
+\item On those retained components where $A^k(x)=A^k(x')$ holds identically, we bound the total degree over $x$ by $a d^k$. Indeed we pick a general value of $x$ outside the $A^{-k}A^k$-saturation of the finitely many branch values and projections of singular or intersection points of $X$ and $X\times_y X$. When we pick a point on $X$ above $x$ (at most $a$ choices) we fix $y$, and there are $\le d^k$ values of $x'$ with $A^k(x')=A^k(x)$, while a pair $(x',y)$ determines at most one point of $X$.
+\item Any other retained component maps onto a new self-fibre-product component of $A$ at the least depth $j>k$ where $A^j(x)=A^j(x')$ holds identically. By Riemann--Hurwitz on this morphism we deduce that its own $2g-2$ is $\ge M$ times its degree over $x$, hence its ramification degree over $x$ is also $\ge M$ times its degree over $x$.
+\end{enumerate}
+If we compare the total degree $ab/q$ of our retained components with~\eqref{eq:15}, then we get a constant $C_0$ depending on $p,q,c,h$ alone (and independent of $M,n,m$) such that
+\[
+                         M(ab/q-ad^k)\le C_0 ab.
+\]
+If we choose $M>2q C_0$ and divide by $a>0$, then we get $b\le 2q d^k$, and from~\eqref{eq:14} we conclude that both projection-degree sums $a$ and $b$ are uniformly bounded independently of $(n,m)$.
+
+\section{Finiteness and periodicity}\label{sec:8}
+
+\subsection{Heights over finitely generated fields}\label{sec:8.1}
+
+For any fixed finite collection of rational maps, curves, normalizations, and starting points we descend all data to a single field $K$ finitely generated over $\mathbb Q$. Over $K$ we use Moriwaki's height construction~\cite[\S\S3--4]{Mo} (reviewed in Appendix~\ref{app:heights}) and get a height function $h_1$ for $\mathcal O(1)$ on $\mathbb P^1(\overline K)$ that satisfies three standard properties uniformly over algebraic points.
+\begin{enumerate}
+\item \emph{Northcott finiteness:} for any bounds $B,H>0$ there are only finitely many points $z\in\mathbb P^1(\overline K)$ that satisfy $[K(z):K]\le B$ and $h_1(z)\le H$.
+\item \emph{Functoriality and canonical heights:} for any rational map $f$ of degree $d$ defined over $K$ we have
+\begin{equation}\tag{16}\label{eq:16}
+                      h_1(f(z))=d\, h_1(z)+O_f(1).
+\end{equation}
+When $d\ge 2$ we let $\widehat h_f(z)$ be the limit $\lim_{j\to\infty} d^{-j}h_1(f^j(z))$, which satisfies $h_1(f^j(z))=d^j\widehat h_f(z)+O_f(1)$ and $\widehat h_f=h_1+O_f(1)$, with $\widehat h_f(z)\ge 0$ everywhere and $\widehat h_f(z)>0$ whenever $z$ has an infinite forward orbit. When $d=1$ we have at most linear growth for $h_1(f^j(z))$ in $j$.
+\item \emph{Height comparison on curves:} on any fixed smooth projective curve over $K$, the heights we pull back from two nonconstant morphisms to $\mathbb P^1$ bound one another up to positive multiplicative and additive constants.
+\end{enumerate}
+
+\subsection{From degree sums to finitely many curves}\label{sec:8.2}
+
+In the setting of Section~\ref{sec:7} we choose a finitely generated field $K$ over which $A,B,C$ and the normalization $\widetilde C$ are defined. Every geometric component of $X$ is defined over $\overline K$, and all of its $\operatorname{Gal}(\overline K/K)$-conjugates also appear among the components of $X$ at the same tuple $(n,m)$. From the uniform degree-sum bound we proved in Section~\ref{sec:7} we therefore bound the number of conjugates without heights on Chow varieties or Hilbert schemes.
+
+For Section~\ref{sec:7} we let $B_0$ be an upper bound for both projection-degree sums $a$ and $b$, and we fix more than $2B_0^2$ distinct points $z\in\mathbb P^1(K)$. For every such $z$ and every point $(z,w)$ on a component of $X$, all $K$-conjugates of $w$ lie among the points of $X$ above $z$ for that same tuple $(n,m)$. Since the sum of the \emph{first} projection degrees is $\le B_0$, there are $\le B_0$ distinct points above $z$ (even at branch values), hence $[K(w):K]\le B_0$. Since $(A^n(z),B^m(w))\in C$, we lift to $\widetilde C$ (which handles singular points as well) and combine~\eqref{eq:16} with height comparison on $\widetilde C$ to deduce
+\[
+                       e^m h_1(w)\le O_z(d^n+1)+O(e^m).
+\]
+If we divide by $e^m$ and apply $d^n/e^m\le c$ from~\eqref{eq:1}, then $h_1(w)$ is uniformly bounded at every chosen $z$. By Northcott finiteness only finitely many values of $w\in\mathbb P^1(\overline K)$ can occur above any chosen $z$. If we pick one point $(z,w)$ above every chosen $z$ on a given component, then those choices determine that component uniquely, since two distinct integral curves in $\mathbb P^1\times\mathbb P^1$ whose projection degrees are $\le B_0$ have intersection number $\le 2B_0^2$. Hence only finitely many distinct curves occur over all tuples $(n,m)$ satisfying~\eqref{eq:1}.
+
+\subsection{Proof of Theorem~\ref{thm:B}}\label{sec:8.3}
+
+Suppose first that $C\subseteq(\mathbb P^1)^r$ admits low-genus inverse components along an infinite sequence of distinct tuples $\mathbf n$ satisfying~\eqref{eq:1}. At a tuple $\mathbf n$ in the sequence we choose one such component $Y_{\mathbf n}\subseteq F_{\mathbf n}^{-1}(C)$, and we reorder the coordinates so that $f_1$ is nonspecial. For $j\in\{2,\ldots,r\}$ we let $C^{(1,j)}$ be the image of $C$ in factors $1$ and $j$. Then the projection of $Y_{\mathbf n}$ onto the $(1,j)$-plane is an irreducible curve inside $(f_1^{n_1},f_j^{n_j})^{-1}(C^{(1,j)})$, hence an irreducible component $Y_{\mathbf n}^{(1,j)}$ of it. By Riemann--Hurwitz we have $g(Y_{\mathbf n}^{(1,j)})\le g(Y_{\mathbf n})\le h$. When we apply Section~\ref{sec:8.2} to any pair $(1,j)$, we conclude that only finitely many curves $Y_{\mathbf n}^{(1,j)}$ can occur.
+
+For a fixed choice of the $r-1$ planar curves $Y^{(1,j)}$ ($2\le j\le r$) we form their common preimage in $(\mathbb P^1)^r$, which is the fibre product of $r-1$ curves finite over the first factor $\mathbb P^1$. Thus its dimension is $\le 1$. Since $Y_{\mathbf n}$ is an irreducible curve inside this common preimage, it is one of its finitely many irreducible components, and we deduce that finitely many distinct curves $Y_{\mathbf n}$ occur along our sequence. Since the tuples $\mathbf n$ are distinct and satisfy~\eqref{eq:1}, all coordinates $n_i$ tend to infinity along the sequence. By the pigeonhole principle we pick two tuples $\mathbf n<\mathbf n'$ (strictly larger in all coordinates) that share the same inverse component $Y=Y_{\mathbf n}=Y_{\mathbf n'}$. If we let $\mathbf t$ be $\mathbf n'-\mathbf n\in\mathbb Z_{>0}^r$, then we have $F_{\mathbf n}(Y)=C$ and $F_{\mathbf n'}(Y)=C$, hence
+\[
+       F_{\mathbf t}(C) = F_{\mathbf t}\bigl(F_{\mathbf n}(Y)\bigr) = F_{\mathbf n'}(Y) = C.
+\]
+
+For the converse assume $F_{\mathbf t}(C)=C$ for some $\mathbf t\in\mathbb Z_{>0}^r$. If we compose the induced endomorphism on $\widetilde C$ with a nonconstant projection to $\mathbb P^1$, then we read off that its degree is $d_i^{t_i}$ for all $i$. Hence all $d_i^{t_i}$ are equal. When we take all positive multiples $\mathbf n=k\mathbf t$ ($k\ge 1$), we get~\eqref{eq:1} with $c=1$, and $C$ itself is an irreducible component of $F_{k\mathbf t}^{-1}(C)$ of constant genus $g(\widetilde C)$, which proves Theorem~\ref{thm:B}.\qed
+
+\section{Independent times}\label{sec:9}
+
+\begin{proof}[Proof of Theorem~\ref{thm:A}]
+On $C$ we argue component by component. By determinism of an orbit, hitting a fixed point in a single coordinate imposes a condition whose solution set in $\mathbb N$ is empty, a singleton, or an arithmetic progression. If we test all constant coordinates of an irreducible component of $C$, then we may drop those coordinates. If a remaining starting coordinate $a_i$ is preperiodic, then the curve has finitely many points above the finite forward orbit of $a_i$, and we reduce again to point tests. Since Cartesian products of sets of the form $\mathbf u+(H\cap\mathbb N^s)$ keep the same form and a single remaining nonconstant projection yields all of $\mathbb P^1$, we reduce to the case where $r\ge 2$, $C\subseteq(\mathbb P^1)^r$ is an irreducible curve dominating all factors, and all starting coordinates $a_i$ have infinite forward orbits. We treat these cases in Sections~\ref{sec:9.1}--\ref{sec:9.3}.
+
+\subsection{The nonspecial case}\label{sec:9.1}
+
+Assume that at least one map $f_i$ is nonspecial and that our hit set $Z=\{\mathbf n\in\mathbb N^r : F_{\mathbf n}(a)\in C\}$ is infinite. Along a sequence of distinct tuples in $Z$ all coordinates $n_i$ tend to infinity. Otherwise some coordinate $n_i$ could be fixed infinitely often, which fixes $f_i^{n_i}(a_i)$ and leaves finitely many points of $C$ above it. Any such point then determines all other coordinate times uniquely since all orbits are infinite.
+
+Over $\mathbb Q$ we let $K$ be a finitely generated field defining all maps $f_i$, the curve $C$, and the starting point $a$. For \emph{any} tuple $\mathbf m\in\mathbb N^r$ we subtract $\mathbf m$ from all sufficiently large tuples in $Z$ and produce infinitely many distinct points of $F_{\mathbf m}^{-1}(C)(K)$, since their forward images under $F_{\mathbf m}$ are distinct points of $C$. Hence some irreducible component $Y$ of $F_{\mathbf m}^{-1}(C)$ contains infinitely many $K$-rational points. That component $Y$ is defined over a finite extension of $K$, and off its finite singular set we lift those points to the normalization $\widetilde Y$, where by Faltings' genus bound over finitely generated fields of characteristic zero~\cite[Chapter~VI, Theorem~3, p.~205]{Fa} (as in~\cite[proof of Lemma~4.4]{P23}) we conclude that $g(\widetilde Y)\le 1$.
+
+If we let $m_i$ be $\lfloor T/\log d_i\rfloor$ and let $T\to\infty$, then we build infinitely many distinct tuples $\mathbf m$ satisfying~\eqref{eq:1} with $c=\max_i d_i$, and from Theorem~\ref{thm:B} we get a positive period tuple $\mathbf t\in\mathbb Z_{>0}^r$ with $F_{\mathbf t}(C)=C$. As in Section~\ref{sec:8.3} the quantity $D_{\mathbf t}=d_i^{t_i}>1$ is independent of $i$. Along all hits $\mathbf n\in Z$ we combine~\eqref{eq:16}, positivity of the canonical heights $\widehat h_{f_i}(a_i)>0$ (since all orbits are infinite), and height comparison on $\widetilde C$ to deduce
+\begin{equation}\tag{17}\label{eq:17}
+                  d_i^{n_i}\asymp d_j^{n_j}
+             \quad\text{and hence}\quad
+                  \left|\frac{n_i}{t_i}-\frac{n_j}{t_j}\right|=O(1),
+\end{equation}
+where the implied constants absorb finitely many early hits. For $\mathbf n\in Z$ we subtract $q(\mathbf n)=\min_i\lfloor n_i/t_i\rfloor$ multiples of $\mathbf t$ and we let $\mathbf r$ be the nonnegative residual tuple $\mathbf n-q(\mathbf n)\mathbf t\in\mathbb N^r$. By~\eqref{eq:17} there are finitely many residual tuples $\mathbf r$. For a fixed $\mathbf r$ the set of nonnegative integers $q$ with $\mathbf r+q\mathbf t\in Z$ is closed under $q\mapsto q+1$ since $F_{\mathbf t}(C)=C$. Whenever it is nonempty it is therefore the set of all integers $q\ge q_0(\mathbf r)$, and we conclude that $Z$ is a finite union of translates $\mathbf u+(\mathbb Z\mathbf t\cap\mathbb N^r)$.
+
+\subsection{Special factors}\label{sec:9.2}
+
+Suppose all maps $f_i$ are special, so we may lift $f_i$ to a one-dimensional algebraic group $G_i$ as follows.
+\begin{enumerate}
+\item For a power map conjugate to $z^{\pm d_i}$ we let $G_i$ be $\mathbb G_m$ on the complement of the two fixed or permuted exceptional points, which an infinite orbit avoids.
+\item For a signed Chebyshev map conjugate to $\pm T_{d_i}$ an infinite orbit avoids the fixed point at infinity, and we let $G_i$ be $\mathbb G_m$ via $z\mapsto(z+z^{-1})/2$, where $\pm T_{d_i}$ lifts to $z\mapsto \pm z^{d_i}$.
+\item For a Latt\`es map we let $G_i$ be its presenting elliptic curve $E_i$ with its affine lift.
+\end{enumerate}
+After we absorb any M\"obius conjugacy into the projection $G_i\to\mathbb P^1$, we get a lift that is a group endomorphism $\varphi_i$ of degree $d_i\ge 2$ followed by a translation. Since $\varphi_i-\operatorname{id}$ is nonconstant and therefore surjective on the connected one-dimensional group $G_i$, we find a fixed point of this lift. If we shift the origin of $G_i$ to that fixed point, then our lift becomes a pure group endomorphism while the map $G_i\to\mathbb P^1$ adjusts accordingly.
+
+On the product group $G=G_1\times\cdots\times G_r$ we let $\Phi_i$ be the commuting endomorphism that acts by $\varphi_i$ on factor $i$ and by the identity on all other factors, so that the differentials of $\Phi_1,\ldots,\Phi_r$ at the identity are diagonal in the direct sum of the one-dimensional tangent spaces of the $G_i$. If we pick lifts $\tilde a_i\in G_i$ of our starting points $a_i$, then $F_{\mathbf n}(a)\in C$ holds if and only if
+\[
+       \Phi_1^{n_1}\cdots\Phi_r^{n_r}(\tilde a)\in \pi^{-1}(C),
+\]
+where $\pi\colon G\to(\mathbb P^1)^r$ is the product projection and $\pi^{-1}(C)$ is a closed subvariety of $G$ (even when $G$ is nonproper). By~\cite[Theorem~1.3(a)]{GTZ11} we conclude that our hit set is a finite union of sets $\mathbf u+(H\cap\mathbb N^r)$.
+
+\subsection{Common time and linear maps}\label{sec:9.3}
+
+If we intersect a set $\mathbf u+(H\cap\mathbb N^r)$ with the common-time diagonal $\{(n,\ldots,n) : n\in\mathbb N\}$, then we impose $n\ge\max_i u_i$ and $n(1,\ldots,1)-\mathbf u\in H$. That set is empty, a singleton, or an arithmetic progression, so we get the single-time assertion whenever all $d_i\ge 2$.
+
+When some maps have degree one, we again drop constant coordinates and finite orbits via point tests. In common time a point test is eventually periodic, so finitely many point tests preserve our desired form under intersection. If both linear ($d_i=1$) and nonlinear ($d_j\ge 2$) coordinates remain on a dominating irreducible curve $C$, then from height comparison on $\widetilde C$ via~\eqref{eq:16} we deduce that exponential height growth in coordinate $j$ would be bounded by at most linear growth in coordinate $i$, which is impossible for infinitely many hits.
+
+When all remaining maps have degree one, we represent a M\"obius transformation by an invertible $2\times 2$ matrix and pass to tensor powers so that all multihomogeneous defining equations of $C$ become linear recurrences $\ell(T^n v)=0$ over a finitely generated field $K/\mathbb Q$. From Cassels' embedding theorem~\cite{Ca} and $p$-adic exponential interpolation (which we prove in Appendix~\ref{app:padic}) we deduce that the set of common zeros in $\mathbb N$ is a finite union of arithmetic progressions and a finite set. Since constant maps yield fixed coordinates after one iterate, we have proved Theorem~\ref{thm:A}.
+\end{proof}
+
+\section{Common iterates and semigroups}\label{sec:10}
+
+\begin{proof}[Proof of Theorem~\ref{thm:C}]
+First we establish the low-genus assertion for~\eqref{eq:2}, assuming that at least one of $A,B$ is nonspecial. For arbitrarily large $n$ we pick $m\ge 1$ nearest to $n\log(\deg A)/\log(\deg B)$ so that the tuples $(n,m)$ satisfy~\eqref{eq:1} with $c=\max(\deg A,\deg B)$. If we apply Theorem~\ref{thm:B} to the diagonal $\Delta_{\mathbb P^1}\subset\mathbb P^1\times\mathbb P^1$, then we find a positive period tuple $(k,l)$ such that $(A^k,B^l)(\Delta_{\mathbb P^1})=\Delta_{\mathbb P^1}$. Thus $A^k=B^l$, and here we need only the bounded-genus hypothesis of Theorem~\ref{thm:B}. The special alternative in the low-genus assertion is genuinely necessary: for $A(z)=z^2$ and $B(z)=z^3$ every curve $x^{2^n}=y^{3^m}$ is rational, yet no positive iterates can have the same degree.
+
+Suppose next that an orbit $\{A^n(x_0)\}$ and an orbit $\{B^m(y_0)\}$ have infinite intersection. Then the diagonal $\Delta_{\mathbb P^1}$ contains infinitely many independent-time hits $(A^n(x_0),B^m(y_0))$. If at least one of $A,B$ is nonspecial, then from Theorem~\ref{thm:A} (in Section~\ref{sec:9.1}, or from~\cite[Lemma~4.4]{P23} and Theorem~\ref{thm:B}) we find a positive period tuple $(k,l)$ fixing $\Delta_{\mathbb P^1}$, hence $A^k=B^l$. When both $A$ and $B$ are special, we invoke~\cite[Theorem~1.6]{P23} (which covers every pair with a special map) and still deduce a common iterate.
+
+For the equivalence of conditions~(1)--(5) we let $\mathcal S$ be a semigroup of rational maps of degree $\ge 2$ that contains a nonspecial element $P\in\mathcal S$.
+
+Suppose condition~(3) holds, so $\mathcal S$ is left reversible. For any $A\in\mathcal S$ and any positive integers $n,m$, left reversibility gives us $X,Y\in\mathcal S$ such that $P^n\circ X=A^m\circ Y$. By Riemann--Hurwitz the image of $\mathbb P^1$ under $(X,Y)$ is a rational irreducible component of $P^n(x)=A^m(y)$. Since $P$ is nonspecial, from the low-genus result we proved above we deduce that $P$ and $A$ share a common iterate. Given any two elements $A,B\in\mathcal S$ we write $P^i=A^j$ and $P^k=B^l$, and when we raise to a common multiple on the $P$-side we get $A^{jk}=P^{ik}=B^{li}$, hence $(3)\Rightarrow(4)$. Conversely if $A^k=B^l$ with $k,l\ge 1$, then we replace $(k,l)$ by $(2k,2l)$ and find $A\circ A^{2k-1}=B\circ B^{2l-1}\in A\mathcal S\cap B\mathcal S$, which gives $(4)\Rightarrow(3)$.
+
+If condition~(4) holds, then every element $A\in\mathcal S$ satisfies $A^k=P^l$ for some $k,l>0$ and commutes with $P^l$, so we deduce $(4)\Rightarrow(5)$. The implications $(5)\Rightarrow(4)$ and $(5)\Rightarrow(1)$ are~\cite[Theorems~2.15 and~2.19]{P22}, and~(1) implies~(2). Finally assume~(2) and let $\mu$ be a left-invariant finitely additive probability measure on $\mathcal S$. For every $A\in\mathcal S$ the preimage of the principal right ideal $A\mathcal S$ under left translation $X\mapsto A\circ X$ is all of $\mathcal S$. Hence we have $\mu(A\mathcal S)=\mu(\mathcal S)=1$. Any two principal right ideals $A\mathcal S$ and $B\mathcal S$ therefore have measure $1$ and meet, so we conclude $(2)\Rightarrow(3)$ and complete the proof.
+\end{proof}
+
+\section{Discussion}\label{sec:11}
+
+Across our proofs of Pakovich's conjectures and the multi-time curve dynamical Mordell--Lang statement we replace depth-one tameness with an analysis of the whole inverse tree. Whenever a nonspecial map $f$ admits compatible genus $\le 1$ components $C_n$ at all depths $n\ge 1$, the monodromy-invariant subtree couplings $J_{k,n}$ we built in Section~\ref{sec:3} force asymptotic agreement of reciprocal cycle lengths $\ell_n(u)^{-1}$ across all inertia loops. From the Hurwitz gap $\chi\le -1/42$ we then rule out non-exceptional periodic critical cycles even when local degrees grow exponentially along critical cycles.
+
+Four open questions lie beyond the reach of our argument. When we proved Theorem~\ref{thm:A} in Section~\ref{sec:9.1} we relied on Faltings' genus bound for curves over a finitely generated field $K$ of characteristic zero so that we could pass from infinitely many $K$-rational points on $F_{\mathbf m}^{-1}(C)$ to bounded geometric genus $g(\widetilde Y)\le 1$. Although the general commuting-endomorphism question of Ghioca--Tucker--Zieve~\cite[Question~1.6(b)]{GTZ12} (\cite[Question~3.6.0.1]{BGT16}) admits negative examples on $\mathbb G_m^3$~\cite[Example~3.6.0.2]{BGT16}, in Section~\ref{sec:9.2} we settled the all-special split case on $(\mathbb P^1)^r$ in all dimensions via~\cite[Theorem~1.3(a)]{GTZ11}, yet the higher-dimensional split case where a factor $f_i$ is nonspecial is still open.
+
+\begin{question}\label{q:higher-dim}
+Does~\cite[Question~3.6.0.1]{BGT16} (equivalently~\cite[Question~1.6(b)]{GTZ12}) have an affirmative answer for split maps $F_{\mathbf n}=(f_1^{n_1},\ldots,f_r^{n_r})$ of degrees $d_i\ge 2$ on $(\mathbb P^1)^r$ and closed subvarieties $V\subseteq(\mathbb P^1)^r$ of dimension at least two when at least one $f_i$ is nonspecial?
+\end{question}
+
+In our proof of Theorem~\ref{thm:D} we also rely on characteristic zero. Over characteristic $p>0$ wild ramification breaks the tame Riemann--Hurwitz identity~\eqref{eq:13} that we used in Section~\ref{sec:6}, Faltings' finiteness fails for isotrivial curves, and Coccia--Ghioca--Lee--Nam~\cite{CGLN24} have shown that the orbit-intersection conclusion can fail already for polynomials; we do not yet know which separable maps of degree $d\ge 2$ keep $(2g(C)-2)/a(C)\to+\infty$.
+
+\begin{question}\label{q:pos-char}
+Over an algebraically closed field of characteristic $p>0$, which tame or separable rational maps $f$ of degree at least two satisfy the uniform divergence $(2g(C)-2)/a(C)\to+\infty$ of Theorem~\ref{thm:D}, and what replaces the class of special maps in Pakovich's orbit-intersection problem?
+\end{question}
+
+For a fixed nonspecial map $f$ of degree $d$ we get exponential growth with base $d$ from Theorem~\ref{thm:D}. If we pick a depth $n_0=n_0(f)$ at which $\mu=\min_{C'\text{ at depth }n_0}(2g(C')-2)/a(C')>0$, then any new component $C$ at depth $n\ge n_0$ maps onto a new component $C'$ at depth $n_0$ via $(f^{n-n_0},f^{n-n_0})$, and by the Riemann--Hurwitz scaling of Lemma~\ref{lem:2.1} we have
+\[
+       \frac{2g(C)-2}{a(C)} \ge d^{n-n_0}\frac{2g(C')-2}{a(C')} \ge \mu\, d^{n-n_0}.
+\]
+Since we proved Theorem~\ref{thm:D} by contradiction, we get no explicit a priori bound on $n_0(f)$ (and none on the constant $2q d^k$ we built in Section~\ref{sec:7}), yet in both quadratic examples of Figure~\ref{fig:genus-growth} we have $g(C)\ge 2$ for all new components already at $n_0=3$.
+
+\begin{question}\label{q:uniform-depth}
+For each integer $d\ge 2$, does there exist a uniform depth $n_0(d)$, depending only on $d$, such that for every nonspecial complex rational map $f$ of degree $d$, every irreducible component $C$ of~\eqref{eq:3} at depth $n_0(d)$ has genus at least two?
+\end{question}
+
+In Theorem~\ref{thm:C} we settled the left-reversibility and left-amenability conjectures of~\cite{P24}, where left reversibility $A\mathcal S\cap B\mathcal S\neq\varnothing$ gives us rational components of $A^n(x)=B^m(y)$. By contrast the dual right-hand problems in~\cite[Conjectures~4.6, 4.7, 4.8, and~5.2]{P24}, where we consider right reversibility, right amenability, and intersections of function fields $\mathbb C(A^n)\cap\mathbb C(B)$, lie outside the left-composition framework we used here.
+
+\begin{question}\label{q:right-semigroup}
+Do the dual right-hand conjectures~\cite[Conjectures~4.6, 4.7, 4.8, and~5.2]{P24} hold for pairs of rational maps and semigroups of complex rational maps of degree at least two containing a nonspecial element?
+\end{question}
+
+\appendix
+
+\section{Auxiliary height and \texorpdfstring{$p$}{p}-adic arguments}\label{app:aux}
+
+\subsection{Moriwaki heights over finitely generated fields}\label{app:heights}
+
+Here we verify the three height properties we used in Section~\ref{sec:8.1} when $K$ is finitely generated over $\mathbb Q$ (possibly with transcendental elements, since over a number field the ordinary Weil height is enough). As in Moriwaki~\cite[\S\S3--4]{Mo}, we take a normal projective arithmetic model of $K$ equipped with a big polarization built from ample hermitian line bundles whose metrics are scaled so that they admit strictly small sections.
+
+Given an algebraic point on a projective model, we define the height of a line bundle as the arithmetic intersection with the polarization on the closure of the point divided by the point degree. By~\cite[Corollary~3.3.5]{Mo} this height is well-defined up to a bounded function, and additivity, lower boundedness for ample bundles, and Northcott finiteness follow from~\cite[Proposition~3.3.7 and Theorem~4.3, author numbering]{Mo}. For functoriality up to a bounded function we take the closure of the graph of $f$ on projective models, pull back the metrized line bundle from the target, and apply the projection formula~\cite[Proposition~1.3(2)]{Mo} to the point closure. The generic degree onto its image cancels the ratio of point degrees in the normalization. Thus we get one uniform bound over all algebraic points and~\eqref{eq:16}.
+
+When $d\ge 2$ and we telescope~\eqref{eq:16}, we define the canonical height $\widehat h_f(z)=\lim_{j\to\infty} d^{-j}h_1(f^j(z))$, where $h_1(f^j(z))=d^j\widehat h_f(z)+O_f(1)$ and $\widehat h_f=h_1+O_f(1)$. From lower boundedness we have $\widehat h_f\ge 0$, and from Northcott finiteness we deduce $\widehat h_f(z)>0$ whenever $z$ has an infinite forward orbit since all iterates lie in $K(z)$. When $d=1$ we read off linear growth $h_1(f^j(z))=O_f(j)+h_1(z)$ from~\eqref{eq:16}. On a fixed smooth projective curve over $K$, a large enough multiple of the pullback of $\mathcal O(1)$ along one nonconstant projection minus the pullback along another has positive degree and is ample, and by lower boundedness and additivity we get mutual height comparison up to multiplicative and additive constants.
+
+\subsection{Cassels' embedding and \texorpdfstring{$p$}{p}-adic interpolation for linear maps}\label{app:padic}
+
+Here we recall the elementary progression proof we used at the end of Section~\ref{sec:9.3} for an invertible matrix $T\in\operatorname{GL}_N(K)$, vector $v\in K^N$, and linear functional $\ell\colon K^N\to K$ over a field $K$ finitely generated over $\mathbb Q$. By Cassels' embedding theorem~\cite{Ca} we take a transcendence basis of $K/\mathbb Q$ and adjoin the coefficients of monic equations over the rational function field for all entries of $T$, $T^{-1}$, $v$, and $\ell$. Next we pick an integer tuple that avoids the finitely many nonzero denominators, choose an odd prime $p>2$ not dividing those evaluated denominators (after we clear coefficients), and perturb our basis elements inside their residue classes in $\mathbb Z_p$. If we pick them in turn outside countable algebraic closures, then our embedding extends to a finite extension of $\mathbb Q_p$ whose ring of integers $\mathcal O$ contains all entries of $T$, $T^{-1}$, $v$, and $\ell$.
+
+Since $\operatorname{GL}_N(\mathcal O/p\mathcal O)$ is finite, we find a positive integer $q$ such that $X=T^q-I\in p\operatorname{Mat}(\mathcal O)$. Since $p>2$ we have
+\[
+       |X|_p\le p^{-1} < p^{-1/(p-1)},
+\]
+strictly inside the disc of convergence of both $\log(I+X)$ and $\exp$. Hence $\log(I+X)\in p\operatorname{Mat}(\mathcal O)$. For every residue $0\le b<q$ we let
+\[
+                    \phi_b(z)=\ell\bigl(T^b\exp(z\log(T^q))v\bigr)
+                       \qquad (z\in\mathbb Z_p)
+\]
+be the analytic function converging on a disc of radius $>1$ that satisfies $\phi_b(j)=\ell(T^{b+qj}v)$ for every $j\in\mathbb N$. For a fixed residue $0\le b<q$, if $\phi_b(j)=0$ for infinitely many $j\in\mathbb N$, then those zeros accumulate in the compact space $\mathbb Z_p$, and by power-series expansion at an accumulation point $\phi_b$ vanishes identically on $\mathbb Z_p$ (so every $n\in b+q\mathbb N$ is a zero); otherwise $\phi_b$ has only finitely many zeros in $\mathbb N$. Thus the zero set of a single equation $\ell(T^n v)=0$ is a finite union of arithmetic progressions and a finite set. Since intersecting finitely many such sets keeps the same form, the common-time hit set for the finitely many defining equations of $C$ in Section~\ref{sec:9.3} is also a finite union of arithmetic progressions and a finite set.
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and/or steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini.
+
+\begin{thebibliography}{BGKT12}
+
+\bibitem[BGT16]{BGT16} J. P. Bell, D. Ghioca and T. J. Tucker, \emph{The Dynamical Mordell--Lang Conjecture}, Math. Surveys Monogr. \textbf{210}, Amer. Math. Soc., Providence, RI, 2016.
+
+\bibitem[BGKT12]{BGKT12} R. L. Benedetto, D. Ghioca, P. Kurlberg and T. J. Tucker, A case of the dynamical Mordell--Lang conjecture, \emph{Math. Ann.} \textbf{352} (2012), 1--26, DOI 10.1007/s00208-010-0621-4.
+
+\bibitem[Ca]{Ca} J. W. S. Cassels, An embedding theorem for fields, \emph{Bull. Austral. Math. Soc.} \textbf{14} (1976), 193--198, DOI 10.1017/S000497270002503X.
+
+\bibitem[CGLN24]{CGLN24} S. Coccia, D. Ghioca, J. Lee and G. Nam, Intersection of orbits for polynomials in characteristic $p$, arXiv:2408.06937, 2024.
+
+\bibitem[Fa]{Fa} G. Faltings, Complements to Mordell, in \emph{Rational Points} (G. Faltings and G. W\"ustholz, eds.), Aspects Math. E6, second edition, Vieweg, 1986, Chapter VI, 203--227.
+
+\bibitem[GTZ08]{GTZ08} D. Ghioca, T. J. Tucker and M. E. Zieve, Intersections of polynomial orbits, and a dynamical Mordell--Lang conjecture, \emph{Invent. Math.} \textbf{171} (2008), 463--483, DOI 10.1007/s00222-007-0087-5.
+
+\bibitem[GTZ11]{GTZ11} D. Ghioca, T. J. Tucker and M. E. Zieve, The Mordell--Lang question for endomorphisms of semiabelian varieties, \emph{J. Th\'eor. Nombres Bordeaux} \textbf{23} (2011), 645--666, DOI 10.5802/jtnb.781.
+
+\bibitem[GTZ12]{GTZ12} D. Ghioca, T. J. Tucker and M. E. Zieve, Linear relations between polynomial orbits, \emph{Duke Math. J.} \textbf{161} (2012), 1379--1410, DOI 10.1215/00127094-1598098.
+
+\bibitem[Mi]{Mi} J. Milnor, On Latt\`es maps, in \emph{Dynamics on the Riemann Sphere} (P. G. Hjorth and C. L. Petersen, eds.), European Mathematical Society, 2006, 9--43, DOI 10.4171/011-1/1.
+
+\bibitem[Mis26]{Mis26} B. Mishra, The Dynamical Mordell--Lang Conjecture for Relatively \'Etale Systems over Products of Curves, arXiv:2609.15121, 2026.
+
+\bibitem[Mo]{Mo} A. Moriwaki, Arithmetic height functions over finitely generated fields, \emph{Invent. Math.} \textbf{140} (2000), 101--142, DOI 10.1007/s002220050358.
+
+\bibitem[P22]{P22} F. Pakovich, On amenable semigroups of rational functions, \emph{Trans. Amer. Math. Soc.} \textbf{375} (2022), 7945--7979, DOI 10.1090/tran/8731.
+
+\bibitem[P23]{P23} F. Pakovich, Tame rational functions: Decompositions of iterates and orbit intersections, \emph{J. Eur. Math. Soc.} \textbf{25} (2023), 3953--3978, DOI 10.4171/JEMS/1277.
+
+\bibitem[P24]{P24} F. Pakovich, Semigroups of rational functions: Some problems and conjectures, \emph{Panoramas et Synth\`eses} \textbf{62} (2024), 89--104.
+
+\bibitem[P25]{P25} F. Pakovich, Lower bounds for genera of fiber products, \emph{Israel J. Math.} \textbf{269} (2025), 475--500, DOI 10.1007/s11856-025-2765-7.
+
+\bibitem[XYZ26]{XYZ26} J. Xie, S. Yang and A. Zheng, Dynamical Mordell--Lang conjecture for split self-maps of affine curve times projective curve, arXiv:2602.08608, 2026.
+
+\bibitem[Zh26]{Zh26} Y. Zhang, On Dynamical Mordell-Lang Conjecture for Split Map, arXiv:2609.07419, 2026.
+
+\end{thebibliography}
+
+\end{document}
