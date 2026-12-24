@@ -9,7 +9,7 @@ Only 32-byte SHA-256 hashes left the author's workstation to obtain these proofs
 - **Proof Package Generated:** `2026-12-23 22:40:16 UTC`
 - **Manifest (`SHA256SUMS.txt`) SHA-256:** `81e2204d29e22c8fcb767b8d63948dd8000e602841e963fb079fce68fb95e597`
 - **RFC 3161 Trusted Timestamp (Instant UTC):** **VERIFIED — 2026-12-23 22:40:14 UTC** (signed by DigiCert, serial `0xC07C47B0BC833058146B1C41AB40FA0A`; verified locally with OpenSSL against system CA root bundle)
-- **OpenTimestamps (Bitcoin Blockchain):** **Pending Bitcoin confirmation — submitted 2026-12-23 22:40 UTC** (4 public Bitcoin calendar(s) committed; Bitcoin block inclusion typically completes in 1–2 hours; not yet Bitcoin-confirmed)
+- **OpenTimestamps (Bitcoin Blockchain):** **Confirmed in Bitcoin block #981359 at 2026-12-23 23:27:11 UTC** (block hash `000000000000000000013ff9104d6d3d62bdad9e7420d5fb944ae2939bc87a40`; cryptographically verified merkle root)
 
 ## Certified Files & Exact SHA-256 Fingerprints
 | File | Size (bytes) | SHA-256 |
@@ -20,8 +20,8 @@ Only 32-byte SHA-256 hashes left the author's workstation to obtain these proofs
 ## Cryptographic Proof Files in This Folder
 - **RFC 3161 (`.tsr`):** `SHA256SUMS.txt.tsr` certifies `SHA256SUMS.txt` (SHA-256 `81e2204d29e22c8fcb767b8d63948dd8000e602841e963fb079fce68fb95e597`) at **`2026-12-23 22:40:14 UTC`** via DigiCert (`http://timestamp.digicert.com`), status: **VERIFIED**.
 - **RFC 3161 (`.tsr`):** `curve_dynamical_mordell_lang_v3_frozen.pdf.tsr` certifies `curve_dynamical_mordell_lang_v3_frozen.pdf` (SHA-256 `4285cf2bd76c0b8b6eb09d81c15fd9d890417072303d02eab093c5169bdd6902`) at **`2026-12-23 22:40:14 UTC`** via DigiCert (`http://timestamp.digicert.com`), status: **VERIFIED**.
-- **OpenTimestamps (`.ots`):** `SHA256SUMS.txt.ots` certifies `SHA256SUMS.txt` (SHA-256 `81e2204d29e22c8fcb767b8d63948dd8000e602841e963fb079fce68fb95e597`) — **Pending Bitcoin confirmation — submitted 2026-12-23 22:40 UTC** (calendars: `https://alice.btc.calendar.opentimestamps.org`, `https://bob.btc.calendar.opentimestamps.org`, `https://btc.calendar.catallaxy.com`, `https://finney.calendar.eternitywall.com`).
-- **OpenTimestamps (`.ots`):** `curve_dynamical_mordell_lang_v3_frozen.pdf.ots` certifies `curve_dynamical_mordell_lang_v3_frozen.pdf` (SHA-256 `4285cf2bd76c0b8b6eb09d81c15fd9d890417072303d02eab093c5169bdd6902`) — **Pending Bitcoin confirmation — submitted 2026-12-23 22:40 UTC** (calendars: `https://alice.btc.calendar.opentimestamps.org`, `https://bob.btc.calendar.opentimestamps.org`, `https://btc.calendar.catallaxy.com`, `https://finney.calendar.eternitywall.com`).
+- **OpenTimestamps (`.ots`):** `SHA256SUMS.txt.ots` certifies `SHA256SUMS.txt` (SHA-256 `81e2204d29e22c8fcb767b8d63948dd8000e602841e963fb079fce68fb95e597`) — **Confirmed in Bitcoin block #981359 at `2026-12-23 23:27:11 UTC`** (block `000000000000000000013ff9104d6d3d62bdad9e7420d5fb944ae2939bc87a40`).
+- **OpenTimestamps (`.ots`):** `curve_dynamical_mordell_lang_v3_frozen.pdf.ots` certifies `curve_dynamical_mordell_lang_v3_frozen.pdf` (SHA-256 `4285cf2bd76c0b8b6eb09d81c15fd9d890417072303d02eab093c5169bdd6902`) — **Confirmed in Bitcoin block #981359 at `2026-12-23 23:27:11 UTC`** (block `000000000000000000013ff9104d6d3d62bdad9e7420d5fb944ae2939bc87a40`).
 
 ## Public Links & Third-Party Web Archives
 - **Zenodo:** https://zenodo.org/records/25583028
